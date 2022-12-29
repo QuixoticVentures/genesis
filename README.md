@@ -1,3 +1,3 @@
 # quixotic
 
-This is my readme for quixotic.
+This is my readme for quixotic
