@@ -1,13 +1,13 @@
 import { createEffect, createSignal } from 'qwik';
 import { supabase } from '../../services/supabase/supabaseClient';
-import { User, AuthChangeEvent, Session, Subscription } from '@supabase/supabase-js';
+import { User, AuthChangeEvent, Session } from '@supabase/supabase-js';
 
 export default function SupabaseAuth() {
   const [user, setUser] = createSignal<User | null>(null);
 
   createEffect(() => {
     const authListener: { unsubscribe: () => void } = supabase.auth.onAuthStateChange(async (event: AuthChangeEvent, session: Session | null) => {
-      setUser(supabase.auth.user());
+      setUser(supabase.auth.session()?.user ?? null);
     }) as unknown as { unsubscribe: () => void };
   
     return () => {
