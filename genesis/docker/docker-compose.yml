@@ -1,4 +1,4 @@
-version: "3"
+version: "3.8"
 
 services:
   sonarqube:
@@ -48,6 +48,16 @@ services:
       - '$GITLAB_HOME/logs:/var/log/gitlab'
       - '$GITLAB_HOME/data:/var/opt/gitlab'
     shm_size: '256m'
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.15.0
+    environment:
+      - discovery.type=single-node
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    volumes:
+      - es-data:/usr/share/elasticsearch/data    
 volumes:
   sonarqube_data:
   sonarqube_extensions:
@@ -55,3 +65,4 @@ volumes:
   postgresql:
   postgresql_data:
   jenkins-data:
+  es-data:
