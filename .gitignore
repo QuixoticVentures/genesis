@@ -101,11 +101,11 @@ vendor/
 lib/
 
 # Ignore environment and configuration files
-.env
-.env.*
-.Dockerignore
+//.env
+//.env.*
+//.Dockerignore
 .gitattributes
 .hgignore
 .pytest_cache/
-*.yml
-*.json
+//*.yml
+//*.json
