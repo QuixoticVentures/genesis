@@ -2,7 +2,7 @@ version: '3.8'
 
 services:
   supabase:
-    image: supabase/supabase:latest
+    image: supabase/postgrest:latest
     container_name: supabase
     env_file: .env
     networks:
@@ -41,7 +41,7 @@ services:
     image: supabase/storage-api:latest
     container_name: storage
     environment:
-      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@postgres:5432/postgres
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@${POSTGRES_DB_URL}:5432/postgres
       JWT_SECRET: ${JWT_SECRET}
     networks:
       - genesisNet
