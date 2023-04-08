@@ -27,6 +27,7 @@ Desktop.ini
 *.sql
 *.sqlite
 *.db
+*/db/*
 
 # Ignore cache and temporary files
 *.cache
@@ -102,8 +103,8 @@ vendor/
 lib/
 
 # Ignore environment and configuration files
-//.env
-//.env.*
+.env
+.env.*
 //.Dockerignore
 .gitattributes
 .hgignore
