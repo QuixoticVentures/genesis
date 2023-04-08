@@ -23,23 +23,96 @@ services:
     networks:
       - genesisNet
 
-  pinot:
+  pinot-controller:
     image: 'apachepinot/pinot:latest'
-    container_name: pinot
+    container_name: pinot-controller
+    command: "StartController -zkAddress zookeeper:2181"
     environment:
-      - PINOT_ENABLE_CONTROLLER=true
-      - PINOT_ENABLE_BROKER=true
-      - PINOT_ENABLE_SERVER=true
-      - PINOT_ENABLE_ZOOKEEPER=true
-      - PINOT_ZOOKEEPER_HOST=zookeeper
       - PINOT_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
     ports:
-      - '9000:9000'
+      - '9050:9000'
+    networks:
+      - genesisNet
+    depends_on:
+      - zookeeper
+      - kafka
+
+  pinot-broker:
+    image: 'apachepinot/pinot:latest'
+    container_name: pinot-broker
+    command: "StartBroker -zkAddress zookeeper:2181"
+    environment:
+      - PINOT_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+    ports:
       - '8099:8099'
+    networks:
+      - genesisNet
+    depends_on:
+      - pinot-controller
+
+  pinot-server:
+    image: 'apachepinot/pinot:latest'
+    container_name: pinot-server
+    command: "StartServer -zkAddress zookeeper:2181"
+    environment:
+      - PINOT_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+    ports:
       - '8050:8000'
+    networks:
+      - genesisNet
+    depends_on:
+      - pinot-broker
+
+  spark-master:
+    image: 'bitnami/spark:latest'
+    container_name: spark-master
+    environment:
+      - SPARK_MODE=master
+      - SPARK_RPC_AUTHENTICATION_ENABLED=no
+      - SPARK_RPC_ENCRYPTION_ENABLED=no
+      - SPARK_LOCAL_STORAGE_DIRECTORY=/bitnami/spark/data
+    ports:
+      - '4040:4040'
+      - '7077:7077'
+      - '9070:8080'
+    networks:
+      - genesisNet
+
+  spark-worker:
+    image: 'bitnami/spark:latest'
+    container_name: spark-worker
+    environment:
+      - SPARK_MODE=worker
+      - SPARK_MASTER_URL=spark://spark-master:7077
+      - SPARK_RPC_AUTHENTICATION_ENABLED=no
+      - SPARK_RPC_ENCRYPTION_ENABLED=no
+      - SPARK_LOCAL_STORAGE_DIRECTORY=/bitnami/spark/data
+    networks:
+      - genesisNet
+
+  connect:
+    image: confluentinc/cp-kafka-connect:latest
+    container_name: kafka-connect
+    depends_on:
+      - kafka
+      - zookeeper
+    ports:
+      - 8083:8083
+    environment:
+      - CONNECT_BOOTSTRAP_SERVERS=kafka:9092
+      - CONNECT_REST_PORT=8083
+      - CONNECT_GROUP_ID=kafka-connect-group
+      - CONNECT_CONFIG_STORAGE_TOPIC=kafka-connect-configs
+      - CONNECT_OFFSET_STORAGE_TOPIC=kafka-connect-offsets
+      - CONNECT_STATUS_STORAGE_TOPIC=kafka-connect-status
+      - CONNECT_KEY_CONVERTER=org.apache.kafka.connect.storage.StringConverter
+      - CONNECT_VALUE_CONVERTER=org.apache.kafka.connect.json.JsonConverter
+      - CONNECT_INTERNAL_KEY_CONVERTER=org.apache.kafka.connect.storage.StringConverter
+      - CONNECT_INTERNAL_VALUE_CONVERTER=org.apache.kafka.connect.json.JsonConverter
+      - CONNECT_PLUGIN_PATH=/usr/share/java
     networks:
       - genesisNet
 
 networks:
   genesisNet:
-    driver: bridge
+    external: true

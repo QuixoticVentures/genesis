@@ -1,0 +1,17 @@
+{
+    "name": "supabase-postgres-connector",
+    "config": {
+      "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+      "database.hostname": "<supabase_host>",
+      "database.port": "<supabase_port>",
+      "database.user": "<supabase_user>",
+      "database.password": "<supabase_password>",
+      "database.dbname": "<supabase_dbname>",
+      "database.server.name": "supabase",
+      "table.include.list": "<supabase_schema>.<supabase_table>",
+      "plugin.name": "pgoutput",
+      "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+      "value.converter.schemas.enable": "false",
+      "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+      "key.converter.schemas
+  
