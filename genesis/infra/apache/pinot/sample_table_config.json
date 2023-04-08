@@ -1,0 +1,31 @@
+{
+    "tableName": "sample",
+    "segmentsConfig": {
+      "timeColumnName": "timestamp",
+      "timeType": "MILLISECONDS",
+      "replication": "1"
+    },
+    "tableIndexConfig": {
+      "invertedIndexColumns": [],
+      "noDictionaryColumns": [],
+      "streamConfigs": {
+        "streamType": "kafka",
+        "stream.kafka.consumer.type": "simple",
+        "stream.kafka.topic.name": "testtopic01",
+        "stream.kafka.decoder.class.name": "org.apache.pinot.plugin.stream.kafka.KafkaJSONMessageDecoder",
+        "stream.kafka.consumer.factory.class.name": "org.apache.pinot.plugin.stream.kafka20.KafkaConsumerFactory",
+        "stream.kafka.zk.broker.url": "zookeeper:2181",
+        "stream.kafka.broker.list": "kafka:9092",
+        "realtime.segment.flush.threshold.time": "12h",
+        "realtime.segment.flush.threshold.size": "100000"
+      }
+    },
+    "tenants": {
+      "broker": "DefaultTenant",
+      "server": "DefaultTenant"
+    },
+    "metadata": {
+      "customConfigs": {}
+    }
+  }
+  

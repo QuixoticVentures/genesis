@@ -1,0 +1,45 @@
+version: '3.9'
+
+services:
+  zookeeper:
+    image: 'zookeeper:latest'
+    container_name: zookeeper
+    environment:
+      - ZOO_MY_ID=1
+    ports:
+      - '2181:2181'
+    networks:
+      - genesisNet
+
+  kafka:
+    image: 'confluentinc/cp-kafka:latest'
+    container_name: kafka
+    environment:
+      - KAFKA_ZOOKEEPER_CONNECT=zookeeper:2181
+      - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://localhost:9092
+      - KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1
+    ports:
+      - '9092:9092'
+    networks:
+      - genesisNet
+
+  pinot:
+    image: 'apachepinot/pinot:latest'
+    container_name: pinot
+    environment:
+      - PINOT_ENABLE_CONTROLLER=true
+      - PINOT_ENABLE_BROKER=true
+      - PINOT_ENABLE_SERVER=true
+      - PINOT_ENABLE_ZOOKEEPER=true
+      - PINOT_ZOOKEEPER_HOST=zookeeper
+      - PINOT_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+    ports:
+      - '9000:9000'
+      - '8099:8099'
+      - '8050:8000'
+    networks:
+      - genesisNet
+
+networks:
+  genesisNet:
+    driver: bridge
