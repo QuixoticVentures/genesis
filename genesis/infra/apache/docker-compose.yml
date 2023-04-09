@@ -23,46 +23,6 @@ services:
     networks:
       - genesisNet
 
-  pinot-controller:
-    image: 'apachepinot/pinot:latest'
-    container_name: pinot-controller
-    command: "StartController -zkAddress zookeeper:2181"
-    environment:
-      - PINOT_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
-    ports:
-      - '9050:9000'
-    networks:
-      - genesisNet
-    depends_on:
-      - zookeeper
-      - kafka
-
-  pinot-broker:
-    image: 'apachepinot/pinot:latest'
-    container_name: pinot-broker
-    command: "StartBroker -zkAddress zookeeper:2181"
-    environment:
-      - PINOT_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
-    ports:
-      - '8099:8099'
-    networks:
-      - genesisNet
-    depends_on:
-      - pinot-controller
-
-  pinot-server:
-    image: 'apachepinot/pinot:latest'
-    container_name: pinot-server
-    command: "StartServer -zkAddress zookeeper:2181"
-    environment:
-      - PINOT_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
-    ports:
-      - '8050:8000'
-    networks:
-      - genesisNet
-    depends_on:
-      - pinot-broker
-
   spark-master:
     image: 'bitnami/spark:latest'
     container_name: spark-master
