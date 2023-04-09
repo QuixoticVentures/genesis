@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  supabase:
+    # Your existing Supabase service configuration
+
+  jenkins:
+    # Your existing Jenkins service configuration
+
+  elk:
+    # Your existing ELK Stack service configuration
+
+  grafana:
+    # Your existing Grafana service
