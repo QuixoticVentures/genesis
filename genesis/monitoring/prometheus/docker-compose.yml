@@ -14,8 +14,6 @@ services:
   elasticsearch_exporter:
     image: bitnami/elasticsearch-exporter:latest
     container_name: elasticsearch_exporter
-    environment:
-      - ELASTICSEARCH_URI=http://elasticsearch:9200
     ports:
       - "9114:9114"
     networks:

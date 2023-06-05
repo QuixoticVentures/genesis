@@ -7,10 +7,6 @@ services:
       - "4000:3000"
     networks:
       - genesisNet
-    environment:
-      - GF_SECURITY_ADMIN_USER=admin
-      - GF_SECURITY_ADMIN_PASSWORD=secret
-
 networks:
   genesisNet:
     external: true
