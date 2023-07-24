@@ -68,13 +68,13 @@ services:
     restart: always
 
   airflow-webserver:
-    image: ${AIRFLOW_IMAGE_NAME:-apache/airflow:2.6.1}  
+    image: ${AIRFLOW_IMAGE_NAME:-apache/airflow:latest}  
     volumes:
       - ${AIRFLOW_PROJ_DIR:-.}/dags:/opt/airflow/dags
       - ${AIRFLOW_PROJ_DIR:-.}/logs:/opt/airflow/logs
       - ${AIRFLOW_PROJ_DIR:-.}/config:/opt/airflow/config
       - ${AIRFLOW_PROJ_DIR:-.}/plugins:/opt/airflow/plugins
-    user: "${AIRFLOW_UID:-50000}:0"
+    user: "${AIRFLOW_UID:-501}:0"
     command: webserver
     ports:
       - "8082:8080"
@@ -94,13 +94,13 @@ services:
         condition: service_completed_successfully
 
   airflow-scheduler:
-    image: ${AIRFLOW_IMAGE_NAME:-apache/airflow:2.6.1}  
+    image: ${AIRFLOW_IMAGE_NAME:-apache/airflow:latest}  
     volumes:
       - ${AIRFLOW_PROJ_DIR:-.}/dags:/opt/airflow/dags
       - ${AIRFLOW_PROJ_DIR:-.}/logs:/opt/airflow/logs
       - ${AIRFLOW_PROJ_DIR:-.}/config:/opt/airflow/config
       - ${AIRFLOW_PROJ_DIR:-.}/plugins:/opt/airflow/plugins
-    user: "${AIRFLOW_UID:-50000}:0"
+    user: "${AIRFLOW_UID:-501}:0"
     command: scheduler
     healthcheck:
       test: ["CMD", "curl", "--fail", "http://localhost:8974/health"]
@@ -118,13 +118,13 @@ services:
         condition: service_completed_successfully
 
   airflow-worker:
-    image: ${AIRFLOW_IMAGE_NAME:-apache/airflow:2.6.1}  
+    image: ${AIRFLOW_IMAGE_NAME:-apache/airflow:latest}  
     volumes:
       - ${AIRFLOW_PROJ_DIR:-.}/dags:/opt/airflow/dags
       - ${AIRFLOW_PROJ_DIR:-.}/logs:/opt/airflow/logs
       - ${AIRFLOW_PROJ_DIR:-.}/config:/opt/airflow/config
       - ${AIRFLOW_PROJ_DIR:-.}/plugins:/opt/airflow/plugins
-    user: "${AIRFLOW_UID:-50000}:0"
+    user: "${AIRFLOW_UID:-501}:0"
     command: celery worker
     healthcheck:
       test:
@@ -148,13 +148,13 @@ services:
         condition: service_completed_successfully
 
   airflow-triggerer:
-    image: ${AIRFLOW_IMAGE_NAME:-apache/airflow:2.6.1}  
+    image: ${AIRFLOW_IMAGE_NAME:-apache/airflow:latest}  
     volumes:
       - ${AIRFLOW_PROJ_DIR:-.}/dags:/opt/airflow/dags
       - ${AIRFLOW_PROJ_DIR:-.}/logs:/opt/airflow/logs
       - ${AIRFLOW_PROJ_DIR:-.}/config:/opt/airflow/config
       - ${AIRFLOW_PROJ_DIR:-.}/plugins:/opt/airflow/plugins
-    user: "${AIRFLOW_UID:-50000}:0"
+    user: "${AIRFLOW_UID:-501}:0"
     command: triggerer
     healthcheck:
       test: ["CMD-SHELL", 'airflow jobs check --job-type TriggererJob --hostname "$${HOSTNAME}"']
@@ -172,8 +172,8 @@ services:
         condition: service_completed_successfully
 
   airflow-init:
-    image: ${AIRFLOW_IMAGE_NAME:-apache/airflow:2.6.1}  
-    user: "${AIRFLOW_UID:-50000}:0"
+    image: ${AIRFLOW_IMAGE_NAME:-apache/airflow:latest}  
+    user: "${AIRFLOW_UID:-501}:0"
     volumes:
       - ${AIRFLOW_PROJ_DIR:-.}/dags:/opt/airflow/dags
       - ${AIRFLOW_PROJ_DIR:-.}/logs:/opt/airflow/logs
@@ -252,13 +252,13 @@ services:
       _AIRFLOW_WWW_USER_PASSWORD: ${_AIRFLOW_WWW_USER_PASSWORD:-airflow}
       _PIP_ADDITIONAL_REQUIREMENTS: ''
   airflow-cli:
-    image: ${AIRFLOW_IMAGE_NAME:-apache/airflow:2.6.1}  
+    image: ${AIRFLOW_IMAGE_NAME:-apache/airflow:latest}  
     volumes:
       - ${AIRFLOW_PROJ_DIR:-.}/dags:/opt/airflow/dags
       - ${AIRFLOW_PROJ_DIR:-.}/logs:/opt/airflow/logs
       - ${AIRFLOW_PROJ_DIR:-.}/config:/opt/airflow/config
       - ${AIRFLOW_PROJ_DIR:-.}/plugins:/opt/airflow/plugins
-    user: "${AIRFLOW_UID:-50000}:0"
+    user: "${AIRFLOW_UID:-501}:0"
     profiles:
       - debug
     environment:
@@ -273,13 +273,13 @@ services:
   # or by explicitly targeted on the command line e.g. docker-compose up flower.
   # See: https://docs.docker.com/compose/profiles/
   flower:
-    image: ${AIRFLOW_IMAGE_NAME:-apache/airflow:2.6.1}  
+    image: ${AIRFLOW_IMAGE_NAME:-apache/airflow:latest}  
     volumes:
       - ${AIRFLOW_PROJ_DIR:-.}/dags:/opt/airflow/dags
       - ${AIRFLOW_PROJ_DIR:-.}/logs:/opt/airflow/logs
       - ${AIRFLOW_PROJ_DIR:-.}/config:/opt/airflow/config
       - ${AIRFLOW_PROJ_DIR:-.}/plugins:/opt/airflow/plugins
-    user: "${AIRFLOW_UID:-50000}:0"
+    user: "${AIRFLOW_UID:-501}:0"
     command: celery flower
     profiles:
       - flower
