@@ -1,28 +1,18 @@
 ---
 - name: User Management Tasks
-  hosts: all  # targeting all hosts
-  become: yes  # necessary to become root for user management
-  vars:
-    users:
-      - username: chuckles
-        state: present  # ensure the user is present
-        groups: ["sudo"]  # user will have sudo privileges
-        ssh_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIC8V6qZEWKtvl1Bd07SqdP/E1sOyTPsVMKngAH2dCqHF c.andrew.waddell@gmail.com"  # your SSH public key
+  hosts: all
+  become: yes
 
   tasks:
     - name: Ensure users are added or removed
       user:
-        name: "{{ item.username }}"
-        state: "{{ item.state }}"
-        groups: "{{ item.groups }}"
-        append: yes  # ensures additional groups are appended, not replaced
-      loop: "{{ users }}"
-      when: item.state is defined
+        name: "{{ lookup('env', 'ANSIBLE_REMOTE_USER') }}"
+        state: present
+        groups: ["sudo"]
+        append: yes
 
     - name: Set authorized key for the users
       authorized_key:
-        user: "{{ item.username }}"
-        state: present  # ensure the SSH key is present
-        key: "{{ item.ssh_key }}"
-      loop: "{{ users }}"
-      when: item.ssh_key is defined and item.state == 'present'
+        user: "{{ lookup('env', 'ANSIBLE_REMOTE_USER') }}"
+        state: present
+        key: "{{ lookup('env', 'CHUCKLES_SSH_KEY') }}"
