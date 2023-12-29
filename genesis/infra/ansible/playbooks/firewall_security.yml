@@ -1,0 +1,42 @@
+---
+- name: Firewall and Security Configuration
+  hosts: all
+  become: yes
+  
+  tasks:
+    # Install UFW (Uncomplicated Firewall) - Adjust package name if using a different firewall
+    - name: Ensure UFW is installed
+      apt:
+        name: ufw
+        state: latest
+
+    # Allow SSH connections on port 22 - Adjust if using a different port or add more rules as needed
+    - name: Allow SSH connections through the firewall
+      ufw:
+        rule: allow
+        name: OpenSSH
+
+    # Enable the firewall - set to 'no' if you want to test rules without applying them
+    - name: Enable firewall
+      ufw:
+        state: enabled
+        default: deny
+        direction: incoming
+
+    # Harden SSH Configuration - adjust path if different or if using a custom SSH config
+    - name: Harden SSH Configuration
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^#?{{ item.regexp }}'
+        line: '{{ item.line }}'
+      with_items:
+        - { regexp: '^PermitRootLogin', line: 'PermitRootLogin no' }
+        - { regexp: '^PasswordAuthentication', line: 'PasswordAuthentication no' }
+        - { regexp: '^MaxAuthTries', line: 'MaxAuthTries 3' }
+      notify: restart ssh
+
+  handlers:
+    - name: restart ssh
+      service:
+        name: ssh
+        state: restarted

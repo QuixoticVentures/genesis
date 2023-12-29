@@ -1,0 +1,23 @@
+---
+- name: Network Configuration
+  hosts: all
+  become: yes
+
+  tasks:
+    # Set Static IP Address
+    - name: Set static IP address
+      community.general.netplan:
+        src: "../templates/netplan.yaml.j2"  # Relative path from the playbooks to templates directory
+        backup: yes
+
+    # Configure DNS settings
+    - name: Update DNS configuration
+      community.general.netplan:
+        src: "../templates/dns.yaml.j2"  # Relative path from the playbooks to templates directory
+        backup: yes
+
+    # Manage /etc/hosts
+    - name: Update /etc/hosts
+      template:
+        src: "../templates/hosts.j2"  # Relative path from the playbooks to templates directory
+        dest: "/etc/hosts"

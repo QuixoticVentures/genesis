@@ -4,8 +4,16 @@ all:
       hosts:
         chuckleberry-node01:
           ansible_host: 192.168.1.101
-          mac_address: d8:3a:dd:4c:97:b1
+          host_ip: 192.168.1.101
+          gateway_ip: 192.168.1.1
+          nameservers: [192.168.1.1, 8.8.8.8]
 
         chuckleberry-node02:
           ansible_host: 192.168.1.102
-          mac_address: d8:3a:dd:43:f6:0d
+          host_ip: 192.168.1.102
+          gateway_ip: 192.168.1.1
+          nameservers: [192.168.1.1, 8.8.4.4]
+
+  vars:
+    desired_timezone: "America/Los_Angeles"
+    desired_locale: "C.UTF-8"

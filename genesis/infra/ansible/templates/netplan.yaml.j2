@@ -1,0 +1,16 @@
+network:
+  version: 2
+  renderer: networkd
+  wifis:
+    wlan0:
+      access-points:
+        "{{ lookup('env', 'WIFI_SSID') }}":
+          password: "{{ lookup('env', 'WIFI_PASSWORD') }}"
+      dhcp4: no
+      addresses: ["{{ host_ip }}/24"]
+      routes:
+        - to: default
+          via: "{{ gateway_ip }}"
+      nameservers:
+        addresses: [{{ nameservers | join(', ') }}]
+      optional: true
