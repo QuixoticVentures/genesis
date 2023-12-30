@@ -1,0 +1,40 @@
+---
+- name: User Account Policies
+  hosts: all
+  become: yes
+  tasks:
+    - name: Ensure strong password hashing algorithm and password policies
+      ansible.builtin.lineinfile:
+        path: /etc/login.defs
+        regexp: '{{ item.regexp }}'
+        line: '{{ item.line }}'
+      loop:
+        - { regexp: '^ENCRYPT_METHOD', line: 'ENCRYPT_METHOD SHA512' }
+        - { regexp: '^PASS_MAX_DAYS', line: 'PASS_MAX_DAYS 90' }
+        - { regexp: '^PASS_MIN_DAYS', line: 'PASS_MIN_DAYS 7' }
+        - { regexp: '^PASS_WARN_AGE', line: 'PASS_WARN_AGE 14' }
+
+    # Add or modify users as necessary
+    - name: Add or modify system users with specific properties
+      ansible.builtin.user:
+        name: "{{ item.name }}"
+        state: "{{ item.state | default('present') }}"
+        # Define other properties as necessary, e.g., uid, group, groups, etc.
+        password: "{{ item.password | default(omit) }}"
+        # Ensure 'password' is a hashed value.
+        shell: "{{ item.shell | default('/bin/bash') }}"
+        # Add other parameters based on your requirements
+      loop:
+        - name: "exampleuser1"
+          # password: "hashedpasswordhere"
+          shell: "/bin/bash"
+          # Add more users or change the details as necessary
+
+    - name: Remove or lock unused accounts
+      ansible.builtin.user:
+        name: "{{ item }}"
+        state: "absent" # Or use "locked" to lock the account
+      loop: "{{ unused_accounts }}"
+
+  vars:
+    unused_accounts: ['user1', 'user2']  # Define or build list of unused accounts here

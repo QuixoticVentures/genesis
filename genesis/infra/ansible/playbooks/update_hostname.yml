@@ -1,0 +1,21 @@
+---
+- name: Set persistent hostname and update /etc/hosts
+  hosts: all
+  become: yes
+
+  tasks:
+    - name: Update hostname file
+      ansible.builtin.lineinfile:
+        path: /etc/hostname
+        line: "{{ inventory_hostname }}"
+      notify: set hostname
+
+    - name: Update hosts file
+      template:
+        src:  "../templates/hosts.j2"
+        dest: /etc/hosts
+
+  handlers:
+    - name: set hostname
+      ansible.builtin.hostname:
+        name: "{{ inventory_hostname }}"

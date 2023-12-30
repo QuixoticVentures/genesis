@@ -1,0 +1,30 @@
+---
+- name: File Integrity Monitoring
+  hosts: all
+  become: yes
+  tasks:
+    - name: Install AIDE (Advanced Intrusion Detection Environment)
+      apt:
+        name: aide
+        state: latest
+
+    - name: Initialize AIDE database
+      command: aideinit
+      args:
+        creates: /var/lib/aide/aide.db.new
+
+    - name: Rename AIDE database
+      command: mv /var/lib/aide/aide.db.new /var/lib/aide/aide.db
+      args:
+        removes: /var/lib/aide/aide.db.new
+
+    # Schedule regular AIDE checks using cron or an equivalent scheduler
+    - name: Schedule daily AIDE check
+      cron:
+        name: "Daily AIDE check"
+        day: "*"
+        hour: "3"
+        minute: "0"
+        job: "aide --check"
+
+    # More tasks can be added to handle alerts, reporting, or automatic updates to AIDE database

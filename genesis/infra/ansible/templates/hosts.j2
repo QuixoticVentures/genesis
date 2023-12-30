@@ -1,5 +1,7 @@
 127.0.0.1       localhost
-127.0.1.1       {{ inventory_hostname }}
+127.0.1.1       {{ inventory_hostname }}.localdomain {{ inventory_hostname }}
+
+# Your node's specific IP
 {{ host_ip }}   {{ inventory_hostname }}
 
 # The following lines are desirable for IPv6 capable hosts
@@ -7,7 +9,7 @@
 ff02::1         ip6-allnodes
 ff02::2         ip6-allrouters
 
-# Add any additional hostnames or IPs below this line
+# Additional hosts from inventory
 {% for host in groups['all'] %}
-{{ hostvars[host].ansible_default_ipv4.address }}  {{ host }}
+{{ hostvars[host].ansible_host }}  {{ hostvars[host].inventory_hostname }}
 {% endfor %}

@@ -1,0 +1,32 @@
+---
+- name: Harden SSH Configuration
+  hosts: all
+  become: yes
+  vars:
+    ssh_port: "{{ ssh_port_override | default(22) }}"
+  tasks:
+    - name: Set various SSH configuration options for hardening
+      ansible.builtin.lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^#?{{ item.regexp }}'
+        line: '{{ item.line }}'
+      loop:
+        - { regexp: '^PermitRootLogin', line: 'PermitRootLogin no' }
+        - { regexp: '^PasswordAuthentication', line: 'PasswordAuthentication no' }
+        - { regexp: '^MaxAuthTries', line: 'MaxAuthTries 3' }
+        - { regexp: '^Port', line: 'Port {{ ssh_port }}' }
+        - { regexp: '^LogLevel', line: 'LogLevel VERBOSE' }
+        - { regexp: '^LoginGraceTime', line: 'LoginGraceTime 30' }
+        - { regexp: '^AllowTcpForwarding', line: 'AllowTcpForwarding no' }
+        - { regexp: '^MaxSessions', line: 'MaxSessions 2' }
+        - { regexp: '^Compression', line: 'Compression no' }
+        - { regexp: '^TCPKeepAlive', line: 'TCPKeepAlive no' }
+        - { regexp: '^X11Forwarding', line: 'X11Forwarding no' }
+        - { regexp: '^AllowAgentForwarding', line: 'AllowAgentForwarding no' }
+      notify:
+        - Restart SSH service
+  handlers:
+    - name: Restart SSH service
+      ansible.builtin.service:
+        name: ssh
+        state: restarted
