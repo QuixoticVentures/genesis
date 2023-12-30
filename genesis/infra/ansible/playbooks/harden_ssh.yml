@@ -5,6 +5,11 @@
   vars:
     ssh_port: "{{ ssh_port_override | default(22) }}"
   tasks:
+    - name: Ensure SSH is installed
+      ansible.builtin.apt:
+        name: openssh-server
+        state: present
+
     - name: Set various SSH configuration options for hardening
       ansible.builtin.lineinfile:
         path: /etc/ssh/sshd_config
@@ -25,6 +30,7 @@
         - { regexp: '^AllowAgentForwarding', line: 'AllowAgentForwarding no' }
       notify:
         - Restart SSH service
+
   handlers:
     - name: Restart SSH service
       ansible.builtin.service:

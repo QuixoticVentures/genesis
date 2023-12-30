@@ -1,0 +1,45 @@
+# Fail2Ban jail.local
+[DEFAULT]
+# "ignoreip" can be an IP address, a CIDR mask, or a DNS host. Fail2ban will not
+# ban a host which matches an address in this list.
+ignoreip = 127.0.0.1/8
+
+# "bantime" is the number of seconds that a host is banned.
+bantime = 3600
+
+# A host is banned if it has generated "maxretry" during the last "findtime"
+# seconds.
+findtime = 600
+maxretry = 3
+
+# "backend" specifies the backend used to get files modification.
+# Available options are "pyinotify", "gamin", "polling", and "systemd".
+# If you are unsure, use "auto".
+backend = auto
+
+# "usedns" specifies if jails should trust hostnames in logs.
+# Use "warn" to have a warning message about DNS lookups.
+usedns = warn
+
+# "logencoding" specifies the encoding of the log files used by Fail2Ban.
+# Use "auto" to use the system locale setting.
+logencoding = auto
+
+# "enabled" by default is set to false. It should be set to true in each
+# jail you want to enable.
+enabled = false
+
+[sshd]
+enabled = true
+port = ssh
+logpath = %(sshd_log)s
+backend = %(sshd_backend)s
+
+# HTTP servers
+[nginx-http-auth]
+enabled = true
+filter = nginx-http-auth
+port = http,https
+logpath = /var/log/nginx/error.log
+
+# Here you can add more jails as per your server's services and requirements.

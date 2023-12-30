@@ -3,7 +3,7 @@
   hosts: all
   become: yes
   tasks:
-    - name: Harden network and kernel parameters
+    - name: Harden network parameters
       ansible.builtin.sysctl:
         name: "{{ item.name }}"
         value: "{{ item.value }}"
@@ -14,7 +14,8 @@
         - { name: 'net.ipv4.conf.all.accept_redirects', value: '0' }
         - { name: 'net.ipv4.tcp_syncookies', value: '1' }
         - { name: 'net.ipv4.conf.default.log_martians', value: '1' }
-        # Add or modify additional sysctl settings based on Lynis recommendations or best practices
+        - { name: 'kernel.randomize_va_space', value: '2' }
+        # Additional sysctl settings based on Lynis recommendations or best practices
 
     - name: Disable unused filesystems for security
       ansible.builtin.modprobe:
@@ -24,6 +25,6 @@
         - cramfs
         - freevxfs
         - jffs2
-        # Add more based on your specific needs or security recommendations
+        # Continue with more based on Lynis recommendations or security requirements
 
-    # Add additional tasks for hardening services or other system components
+    # Additional tasks can be added here for service hardening, package updates, etc.

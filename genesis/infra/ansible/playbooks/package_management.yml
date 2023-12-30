@@ -1,0 +1,53 @@
+---
+- name: Software and Package Management
+  hosts: all
+  become: yes
+
+  tasks:
+    - name: Update all packages to the latest version
+      ansible.builtin.apt:
+        update_cache: yes
+        upgrade: dist
+
+    - name: Install necessary system and security packages
+      ansible.builtin.apt:
+        name:
+          - libpam-tmpdir
+          - fail2ban
+          - debsums
+          - apt-show-versions
+          - rkhunter
+          - libpam-cracklib
+        state: latest
+
+    - name: Configure fail2ban with jail.local
+      ansible.builtin.template:
+        src: "../templates/jail.local.j2"  # Relative path from the playbooks to templates directory
+        dest: /etc/fail2ban/jail.local
+      notify:
+        - Restart fail2ban
+
+    - name: Ensure automatic upgrades are enabled for security patches
+      ansible.builtin.apt:
+        name: unattended-upgrades
+        state: latest
+
+    - name: Enable and configure automatic upgrades
+      ansible.builtin.copy:
+        src: "../files/50unattended-upgrades"  # Relative path from the playbooks to files directory
+        dest: /etc/apt/apt.conf.d/50unattended-upgrades
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Enable and start unattended upgrades service
+      ansible.builtin.service:
+        name: unattended-upgrades
+        enabled: yes
+        state: started
+
+  handlers:
+    - name: Restart fail2ban
+      ansible.builtin.service:
+        name: fail2ban
+        state: restarted
