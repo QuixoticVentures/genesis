@@ -1,22 +1,28 @@
 all:
   children:
-    chuckleberry:
-      hosts:
-        chuckleberry-node01:
-          ansible_host: 192.168.1.101
-          ansible_port: 2222
-          host_ip: 192.168.1.101
-          gateway_ip: 192.168.1.1
-          nameservers: [192.168.1.1, 8.8.8.8]
+    tetra:  # New cluster name
+      vars:
+        desired_timezone: "America/Los_Angeles"
+        desired_locale: "C.UTF-8"
+        ssh_port_override: 2222  # Recommended non-standard SSH port
 
-        chuckleberry-node02:
-          ansible_host: 192.168.1.102
-          ansible_port: 2222 
-          host_ip: 192.168.1.102
-          gateway_ip: 192.168.1.1
-          nameservers: [192.168.1.1, 8.8.4.4]
+      children:
+        head:
+          hosts:
+            chuckleberry-head:  # New name for the head unit
+              ansible_host: 192.168.1.100  # New static IP
+              ansible_port: 2222
+              host_ip: 192.168.1.100  # New static IP
+              gateway_ip: 192.168.1.1
+              nameservers: [192.168.1.1, 8.8.4.4]
 
-  vars:
-    desired_timezone: "America/Los_Angeles"
-    desired_locale: "C.UTF-8"
-    ssh_port_override: 2222  # Recommended non-standard SSH port
+        drones:
+          hosts:
+            chuckleberry-drone01:  # New name for the first drone
+              ansible_host: 192.168.1.101
+              ansible_port: 2222
+              host_ip: 192.168.1.101
+              gateway_ip: 192.168.1.1
+              nameservers: [192.168.1.1, 8.8.8.8]
+
+            # Additional drone nodes would be listed here
