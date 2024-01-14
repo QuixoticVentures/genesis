@@ -28,6 +28,7 @@
         - { regexp: '^TCPKeepAlive', line: 'TCPKeepAlive no' }
         - { regexp: '^X11Forwarding', line: 'X11Forwarding no' }
         - { regexp: '^AllowAgentForwarding', line: 'AllowAgentForwarding no' }
+        - { regexp: '^ClientAliveCountMax', line: 'ClientAliveCountMax 2' } 
       notify:
         - Restart SSH service
 
