@@ -1,0 +1,32 @@
+---
+- name: Set hostname
+  hostname:
+    name: "{{ inventory_hostname }}"
+
+- name: Update /etc/hostname
+  lineinfile:
+    path: /etc/hostname
+    line: "{{ inventory_hostname }}"
+
+- name: Update /etc/hosts
+  template:
+    src: hosts.j2
+    dest: /etc/hosts
+
+- name: Set timezone
+  timezone:
+    name: "{{ desired_timezone }}"
+
+- name: Set locale
+  locale_gen:
+    name: "{{ desired_locale }}"
+    state: present
+
+- name: Ensure idempotent package update and upgrade
+  apt:
+    update_cache: yes
+    cache_valid_time: 3600
+    upgrade: dist
+
+- name: Verify configuration
+  include_tasks: verify.yml

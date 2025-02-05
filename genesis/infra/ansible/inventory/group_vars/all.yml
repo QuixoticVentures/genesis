@@ -1,0 +1,6 @@
+desired_timezone: "America/Los_Angeles"
+desired_locale: "C.UTF-8"
+ssh_port_override: 2222
+unused_accounts:
+  - user1
+  - user2

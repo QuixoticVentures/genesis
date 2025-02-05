@@ -1,0 +1,28 @@
+---
+- name: Install Kubernetes components
+  apt:
+    update_cache: yes
+    name:
+      - kubeadm
+      - kubelet
+      - kubectl
+    state: present
+
+- name: Initialize Kubernetes master node
+  command: kubeadm init --pod-network-cidr=10.244.0.0/16
+  when: inventory_hostname == 'k8s-master'
+
+- name: Copy kube config to ansible user
+  command: |
+    mkdir -p /home/ansible/.kube &&
+    cp -i /etc/kubernetes/admin.conf /home/ansible/.kube/config &&
+    chown ansible:ansible /home/ansible/.kube/config
+  when: inventory_hostname == 'k8s-master'
+
+- name: Install Flannel CNI
+  command: kubectl apply -f https://raw.githubusercontent.com/coreos/flannel/master/Documentation/kube-flannel.yml
+  when: inventory_hostname == 'k8s-master'
+
+- name: Join worker nodes to cluster
+  command: kubeadm join --token {{ lookup('env', 'K8S_TOKEN') }} {{ lookup('env', 'MASTER_IP') }}:6443 --discovery-token-ca-cert-hash sha256:{{ lookup('env', 'K8S_HASH') }}
+  when: inventory_hostname != 'k8s-master'

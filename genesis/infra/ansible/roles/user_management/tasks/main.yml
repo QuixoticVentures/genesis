@@ -1,0 +1,13 @@
+---
+- name: Ensure ansible user is present
+  user:
+    name: ansible
+    state: present
+    groups: sudo
+    append: yes
+
+- name: Set authorized key for ansible user
+  authorized_key:
+    user: ansible
+    state: present
+    key: "{{ lookup('file', '/home/ansible/.ssh/id_rsa.pub') }}"

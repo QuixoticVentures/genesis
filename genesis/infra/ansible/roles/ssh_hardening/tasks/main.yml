@@ -1,0 +1,46 @@
+---
+- name: Ensure SSH is installed
+  apt:
+    name: openssh-server
+    state: present
+
+- name: Set various SSH configuration options for hardening
+  lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: '^#?{{ item.regexp }}'
+    line: '{{ item.line }}'
+  loop:
+    - { regexp: '^PermitRootLogin', line: 'PermitRootLogin no' }
+    - { regexp: '^PasswordAuthentication', line: 'PasswordAuthentication no' }
+    - { regexp: '^MaxAuthTries', line: 'MaxAuthTries 3' }
+    - { regexp: '^Port', line: 'Port {{ ssh_port_override }}' }
+    - { regexp: '^LogLevel', line: 'LogLevel VERBOSE' }
+    - { regexp: '^LoginGraceTime', line: 'LoginGraceTime 30' }
+    - { regexp: '^AllowTcpForwarding', line: 'AllowTcpForwarding no' }
+    - { regexp: '^MaxSessions', line: 'MaxSessions 2' }
+    - { regexp: '^Compression', line: 'Compression no' }
+    - { regexp: '^TCPKeepAlive', line: 'TCPKeepAlive no' }
+    - { regexp: '^X11Forwarding', line: 'X11Forwarding no' }
+    - { regexp: '^AllowAgentForwarding', line: 'AllowAgentForwarding no' }
+    - { regexp: '^ClientAliveCountMax', line: 'ClientAliveCountMax 2' }
+  notify:
+    - Restart SSH service
+
+handlers:
+  - name: Restart SSH service
+    service:
+      name: ssh
+      state: restarted
+
+- name: Verify SSH service is running
+  service:
+    name: ssh
+    state: started
+  register: ssh_service
+  changed_when: false
+
+- name: Verify SSH key is configured
+  command: grep -q "{{ lookup('file', '/home/ansible/.ssh/id_rsa.pub') }}" /home/ansible/.ssh/authorized_keys
+  register: ssh_key_check
+  changed_when: false
+  failed_when: ssh_key_check.rc != 0

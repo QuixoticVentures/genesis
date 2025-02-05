@@ -1,0 +1,18 @@
+---
+- name: Verify hostname is set correctly
+  command: hostname
+  register: hostname_output
+  changed_when: false
+  failed_when: hostname_output.stdout.strip() != "{{ inventory_hostname }}"
+
+- name: Verify timezone
+  command: timedatectl
+  register: timezone_output
+  changed_when: false
+  failed_when: "'{{ desired_timezone }}' not in timezone_output.stdout"
+
+- name: Verify locale
+  command: locale
+  register: locale_output
+  changed_when: false
+  failed_when: "'{{ desired_locale }}' not in locale_output.stdout"

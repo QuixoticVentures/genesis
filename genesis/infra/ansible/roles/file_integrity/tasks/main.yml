@@ -1,0 +1,29 @@
+---
+- name: Install AIDE (Advanced Intrusion Detection Environment)
+  apt:
+    name: aide
+    state: latest
+
+- name: Initialize AIDE database
+  command: aideinit
+  args:
+    creates: /var/lib/aide/aide.db.new
+
+- name: Rename AIDE database
+  command: mv /var/lib/aide/aide.db.new /var/lib/aide/aide.db
+  args:
+    removes: /var/lib/aide/aide.db.new
+
+- name: Schedule daily AIDE check
+  cron:
+    name: "Daily AIDE check"
+    day: "*"
+    hour: "3"
+    minute: "0"
+    job: "aide --check"
+
+- name: Verify AIDE status
+  command: aide --check
+  register: aide_status
+  changed_when: false
+  failed_when: aide_status.rc != 0
