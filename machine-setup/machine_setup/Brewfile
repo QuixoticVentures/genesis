@@ -1,6 +1,5 @@
 tap "filosottile/musl-cross"
 tap "hashicorp/tap"
-tap "homebrew/services"
 tap "localstack/tap"
 tap "mongodb/brew"
 tap "supabase/tap"
@@ -24,13 +23,15 @@ brew "python@3.13"
 # Display directories as trees (with optional color/HTML output)
 brew "tree"
 # Automate deployment, configuration, and upgrading
-brew "ansible", link: false
+brew "ansible"
+# Interpreted, interactive, object-oriented programming language
+brew "python@3.14"
 # Next-gen compiler infrastructure
 brew "llvm"
 # Scalable batch and stream data processing
 brew "apache-flink"
 # Engine for large-scale data processing
-brew "apache-spark", link: false
+brew "apache-spark"
 # Official Amazon AWS command-line interface
 brew "awscli"
 # Microsoft Azure CLI 2.0
@@ -60,9 +61,11 @@ brew "gcc"
 # Package compiler and linker metadata toolkit
 brew "pkgconf"
 # Package for scientific computing with Python
-brew "numpy", link: false
+brew "numpy"
+# Data validation using Python type hints
+brew "pydantic"
 # Prevent cloud misconfigurations during build-time for IaC tools
-brew "checkov", link: false
+brew "checkov"
 # Cross-platform make
 brew "cmake"
 # Powerful, clean, object-oriented scripting language
@@ -154,7 +157,7 @@ brew "john"
 # Lightweight and flexible command-line JSON processor
 brew "jq"
 # Interactive environments for writing and running code
-brew "jupyterlab", link: false
+brew "jupyterlab"
 # Kubernetes CLI To Manage Your Clusters In Style!
 brew "k9s"
 # Open-source distributed event streaming platform
@@ -189,8 +192,6 @@ brew "neovim"
 brew "nginx"
 # Port scanning utility for large networks
 brew "nmap"
-# Open-source, cross-platform JavaScript runtime environment
-brew "node@20"
 # Open source computer vision library
 brew "opencv"
 # Development kit for the Java programming language
@@ -210,8 +211,6 @@ brew "plantuml"
 # Your Gateway to Embedded Software Development Excellence
 brew "platformio"
 # Object-relational database system
-brew "postgresql@14"
-# Object-relational database system
 brew "postgresql@15", restart_service: :changed
 # Framework for managing multi-language pre-commit hooks
 brew "pre-commit"
@@ -220,11 +219,9 @@ brew "prometheus", restart_service: :changed
 # Python version management
 brew "pyenv"
 # Command-line YAML and XML processor that wraps jq
-brew "python-yq", link: false
-# Interpreted, interactive, object-oriented programming language
-brew "python@3.10"
+brew "python-yq"
 # Tensors and dynamic neural networks
-brew "pytorch", link: false
+brew "pytorch"
 # Tools for and transforming and inspecting PDF files
 brew "qpdf"
 # QR Code generation
@@ -253,8 +250,6 @@ brew "starship"
 brew "syft"
 # Tool Command Language
 brew "tcl-tk"
-# Tool to build, change, and version infrastructure
-brew "terraform", link: false
 # Tool to generate documentation from Terraform modules
 brew "terraform-docs"
 # Thin wrapper for Terraform e.g. for locking state
@@ -280,7 +275,7 @@ brew "watchman"
 # Internet file retriever
 brew "wget"
 # Network analyzer and capture tool - without graphical user interface
-brew "wireshark", link: false
+brew "wireshark"
 # JavaScript package manager
 brew "yarn"
 # Tool for managing your YubiKey configuration
@@ -293,6 +288,8 @@ brew "zookeeper"
 brew "zoxide"
 # Linux cross compilers based on musl libc
 brew "filosottile/musl-cross/musl-cross"
+# Terraform
+brew "hashicorp/tap/terraform"
 # Vault
 brew "hashicorp/tap/vault"
 # Localstack cli packaged using pyinstaller
@@ -317,8 +314,6 @@ cask "miniconda"
 cask "ngrok"
 # Collaboration platform for API development
 cask "postman"
-# Command-line shell and scripting language
-cask "powershell"
 # Music streaming service
 cask "spotify"
 # Video game digital distribution service
