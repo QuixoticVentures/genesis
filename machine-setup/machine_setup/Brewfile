@@ -6,6 +6,8 @@ tap "supabase/tap"
 tap "surrealdb/tap"
 # Run your GitHub Actions locally
 brew "act"
+# Static analysis and lint tool, for (ba)sh scripts
+brew "shellcheck"
 # Static checker for GitHub Actions workflow files
 brew "actionlint"
 # Simple, modern, secure file encryption
@@ -24,6 +26,8 @@ brew "python@3.13"
 brew "tree"
 # Automate deployment, configuration, and upgrading
 brew "ansible"
+# Protocol buffers (Google's data interchange format)
+brew "protobuf"
 # Interpreted, interactive, object-oriented programming language
 brew "python@3.14"
 # Next-gen compiler infrastructure
@@ -100,6 +104,8 @@ brew "fd"
 brew "unbound"
 # OCR (Optical Character Recognition) engine
 brew "tesseract"
+# Play, record, convert, and stream audio and video
+brew "ffmpeg"
 # Stack trace visualizer
 brew "flamegraph"
 # Command-line fuzzy finder written in Go
