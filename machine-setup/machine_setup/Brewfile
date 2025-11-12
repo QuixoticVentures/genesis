@@ -1,339 +1,331 @@
-tap "filosottile/musl-cross"
+# ============================================================
+# Consolidated Day-1 FOSS Engineering Brewfile (double-checked)
+# ============================================================
+# Install:
+#   brew bundle --file=./Brewfile
+# Snapshot/update:
+#   brew bundle dump --file=./Brewfile --force --describe
+
+# -----------------
+# TAPS
+# -----------------
+# tap "homebrew/core"           # remove (implicit)
+# tap "homebrew/cask"           # remove (implicit)
+# tap "homebrew/cask-fonts"     # DEPRECATED
+# tap "homebrew/cask-versions"  # DEPRECATED
 tap "hashicorp/tap"
 tap "localstack/tap"
 tap "mongodb/brew"
 tap "supabase/tap"
 tap "surrealdb/tap"
-# Run your GitHub Actions locally
-brew "act"
-# Static analysis and lint tool, for (ba)sh scripts
-brew "shellcheck"
-# Static checker for GitHub Actions workflow files
-brew "actionlint"
-# Simple, modern, secure file encryption
-brew "age"
-# Cryptography and SSL/TLS Toolkit
-brew "openssl@3"
-# Library for command-line editing
-brew "readline"
-# Command-line interface for SQLite
-brew "sqlite"
-# General-purpose data compression with high compression ratio
-brew "xz"
-# Interpreted, interactive, object-oriented programming language
-brew "python@3.13"
-# Display directories as trees (with optional color/HTML output)
-brew "tree"
-# Automate deployment, configuration, and upgrading
-brew "ansible"
-# Protocol buffers (Google's data interchange format)
-brew "protobuf"
-# Interpreted, interactive, object-oriented programming language
-brew "python@3.14"
-# Next-gen compiler infrastructure
-brew "llvm"
-# Scalable batch and stream data processing
-brew "apache-flink"
-# Engine for large-scale data processing
-brew "apache-spark"
-# Official Amazon AWS command-line interface
-brew "awscli"
-# Microsoft Azure CLI 2.0
-brew "azure-cli"
-# Bourne-Again SHell, a UNIX command interpreter
+tap "filosottile/musl-cross"
+# tap "grafana/tap"             # remove (doesn't exist)
+tap "anchore/syft"
+tap "derailed/k9s"
+tap "oven-sh/bun"
+tap "koekeishiya/formulae"
+tap "dagger/tap"
+tap "vectordotdev/brew"         # needed for vector
+
+# -----------------
+# CORE CLI / SHELL / DEV UX
+# -----------------
 brew "bash"
-# Clone of cat(1) with syntax highlighting and Git integration
-brew "bat"
-# GNU File, Shell, and Text utilities
 brew "coreutils"
-# Bash Automated Testing System
-brew "bats-core"
-# Arbitrary precision numeric processing language
-brew "bc"
-# Open-source, cross-platform JavaScript runtime environment
-brew "node"
-# Secure and free password manager for all of your devices
-brew "bitwarden-cli"
-# Resource monitor. C++ version and continuation of bashtop and bpytop
-brew "btop"
-# Development kit for the Java programming language
-brew "openjdk@17"
-# Eventually consistent, distributed key-value store
-brew "cassandra"
-# GNU compiler collection
-brew "gcc"
-# Package compiler and linker metadata toolkit
-brew "pkgconf"
-# Package for scientific computing with Python
-brew "numpy"
-# Data validation using Python type hints
-brew "pydantic"
-# Prevent cloud misconfigurations during build-time for IaC tools
-brew "checkov"
-# Cross-platform make
+brew "findutils"
+brew "gnu-sed"
+brew "grep"
+brew "gawk"
+brew "make"
 brew "cmake"
-# Powerful, clean, object-oriented scripting language
-brew "ruby"
-# Dependency manager for Cocoa projects
-brew "cocoapods"
-# Container runtimes on MacOS (and Linux) with minimal setup
-brew "colima"
-# Tool for interacting with remote images and registries
-brew "crane"
-# Get a file from an HTTP, HTTPS or FTP server
-brew "curl"
-# Power of curl, ease of use of httpie
-brew "curlie"
-# Secure runtime for JavaScript and TypeScript
-brew "deno"
-# Pack, ship and run any application as a lightweight container
-brew "docker"
-# Isolated development environments using Docker
-brew "docker-compose"
-# Convert text between DOS, UNIX, and Mac formats
-brew "dos2unix"
-# Embeddable SQL OLAP Database Management System
-brew "duckdb"
-# Modern, maintained replacement for ls
-brew "eza"
-# Easiest way to build and release mobile apps
-brew "fastlane"
-# Simple, fast and user-friendly alternative to find
-brew "fd"
-# Validating, recursive, caching DNS resolver
-brew "unbound"
-# OCR (Optical Character Recognition) engine
-brew "tesseract"
-# Play, record, convert, and stream audio and video
-brew "ffmpeg"
-# Stack trace visualizer
-brew "flamegraph"
-# Command-line fuzzy finder written in Go
-brew "fzf"
-# GNU Pretty Good Privacy (PGP) package
-brew "gnupg"
-# Geospatial Data Abstraction Library
-brew "gdal"
-# GitHub command-line tool
-brew "gh"
-# Distributed revision control system
+brew "ninja"
+brew "llvm"
+brew "gcc"                   # (restored from your list)
+brew "pkgconf"
+brew "readline"
 brew "git"
-# Official GitLab CI runner
-brew "gitlab-runner"
-# Audit git repos for secrets
-brew "gitleaks"
-# Open-source GitLab command-line tool
+brew "git-lfs"
+brew "gh"
 brew "glab"
-# Alternative to top/htop
-brew "glances"
-# Open source programming language to build simple/reliable/efficient software
-brew "go"
-# Multi-threaded malloc() and performance analysis tools
-brew "gperftools"
-# Development kit for the Java programming language
-brew "openjdk"
-# Open-source build automation tool based on the Groovy and Kotlin DSL
-brew "gradle"
-# Gorgeous metric visualizations and dashboards for timeseries databases
-brew "grafana"
-# Graph visualization software from AT&T and Bell Labs
-brew "graphviz"
-# Vulnerability scanner for container images and filesystems
-brew "grype"
-# World's fastest and most advanced password recovery utility
-brew "hashcat"
-# Command-line interface for Hetzner Cloud
-brew "hcloud"
-# Kubernetes package manager
-brew "helm"
-# Improved top (interactive process viewer)
-brew "htop"
-# User-friendly cURL replacement (command-line HTTP client)
-brew "httpie"
-# Interpreted, interactive, object-oriented programming language
-brew "python@3.12"
-# Tools and libraries to manipulate images in many formats
-brew "imagemagick"
-# Install and debug iPhone apps from the command-line
-brew "ios-deploy"
-# Extendable open source continuous integration server
-brew "jenkins"
-# Featureful UNIX password cracker
-brew "john"
-# Lightweight and flexible command-line JSON processor
-brew "jq"
-# Interactive environments for writing and running code
-brew "jupyterlab"
-# Kubernetes CLI To Manage Your Clusters In Style!
-brew "k9s"
-# Open-source distributed event streaming platform
-brew "kafka"
-# Run local Kubernetes cluster in Docker
-brew "kind"
-# Anti-bikeshedding Kotlin linter with built-in formatter
-brew "ktlint"
-# Kubernetes command-line interface
-brew "kubernetes-cli"
-# Tool that can switch between kubectl contexts easily and create aliases
-brew "kubectx"
-# Security and system auditing tool to harden systems
-brew "lynis"
-# Java-based project management
-brew "maven"
-# High performance, distributed memory object caching system
-brew "memcached"
-# Run a Kubernetes cluster locally
-brew "minikube"
-# General-purpose lossless data-compression library
-brew "zlib"
-# Open source relational database management system
-brew "mysql"
-# NCurses Disk Usage
-brew "ncdu"
-# Incremental parsing library
-brew "tree-sitter"
-# Ambitious Vim-fork focused on extensibility and agility
-brew "neovim"
-# HTTP(S) server and reverse proxy, and IMAP/POP3 proxy server
-brew "nginx"
-# Port scanning utility for large networks
-brew "nmap"
-# Open source computer vision library
-brew "opencv"
-# Development kit for the Java programming language
-brew "openjdk@11"
-# Open source distributed and RESTful search engine
-brew "opensearch"
-# Vulnerability scanner which uses the OSV database
-brew "osv-scanner"
-# General-purpose scripting language
-brew "php", restart_service: :changed
-# Realtime distributed OLAP datastore
-brew "pinot"
-# Execute binaries from Python packages in isolated environments
-brew "pipx"
-# Draw UML diagrams
-brew "plantuml"
-# Your Gateway to Embedded Software Development Excellence
-brew "platformio"
-# Object-relational database system
-brew "postgresql@15", restart_service: :changed
-# Framework for managing multi-language pre-commit hooks
-brew "pre-commit"
-# Service monitoring system and time series database
-brew "prometheus", restart_service: :changed
-# Python version management
-brew "pyenv"
-# Command-line YAML and XML processor that wraps jq
-brew "python-yq"
-# Tensors and dynamic neural networks
-brew "pytorch"
-# Tools for and transforming and inspecting PDF files
-brew "qpdf"
-# QR Code generation
-brew "qrencode"
-# Messaging and streaming broker
-brew "rabbitmq"
-# Persistent key-value database, with built-in net interface
-brew "redis", restart_service: :changed
-# Search tool like grep and The Silver Searcher
-brew "ripgrep"
-# Safe, concurrent, practical language
-brew "rust"
-# Used as a compiler wrapper and avoids compilation when possible
-brew "sccache"
-# Easily detect and prevent bugs and anti-patterns in your codebase
-brew "semgrep"
-# Work with remote images registries
-brew "skopeo"
-# Launcher to analyze a project with SonarQube
-brew "sonar-scanner"
-# Editor of encrypted files
-brew "sops"
-# Cross-shell prompt for astronauts
-brew "starship"
-# CLI for generating a Software Bill of Materials from container images
-brew "syft"
-# Tool Command Language
-brew "tcl-tk"
-# Tool to generate documentation from Terraform modules
-brew "terraform-docs"
-# Thin wrapper for Terraform e.g. for locking state
-brew "terragrunt"
-# Terraform version manager inspired by rbenv
-brew "tfenv"
-# Linter for Terraform files
-brew "tflint"
-# Static analysis security scanner for your terraform code
-brew "tfsec"
-# Terminal multiplexer
-brew "tmux"
-# Implementation of Java Servlet and JavaServer Pages
-brew "tomcat"
-# Command-line client for Travis CI
-brew "travis"
-# Vi 'workalike' with many additional features
-brew "vim"
-# Executes a program periodically, showing output fullscreen
+brew "gitlab-runner"
+brew "delta"
+brew "tree"
 brew "watch"
-# Watch files and take action when they change
-brew "watchman"
-# Internet file retriever
 brew "wget"
-# Network analyzer and capture tool - without graphical user interface
-brew "wireshark"
-# JavaScript package manager
-brew "yarn"
-# Tool for managing your YubiKey configuration
-brew "ykman"
-# Process YAML, JSON, XML, CSV and properties documents from the CLI
+brew "curl"
+brew "curlie"
+brew "jq"
 brew "yq"
-# Centralized server for distributed coordination of services
-brew "zookeeper"
-# Shell extension to navigate your filesystem faster
+brew "fd"
+brew "ripgrep"
+brew "eza"
+brew "bat"
+brew "fzf"
+brew "htop"
+brew "btop"
+brew "glances"
+brew "ncdu"
+brew "asciinema"
+brew "vim"
+brew "neovim"
 brew "zoxide"
-# Linux cross compilers based on musl libc
-brew "filosottile/musl-cross/musl-cross"
-# Terraform
+brew "tmux"
+brew "tldr"
+brew "dos2unix"
+brew "exiftool"
+
+# -----------------
+# LANGUAGES & TOOLCHAINS
+# -----------------
+brew "openjdk"
+brew "openjdk@17"
+brew "openjdk@11"
+brew "maven"
+brew "gradle"
+
+brew "node"
+brew "yarn"
+brew "volta"
+brew "pnpm"
+brew "deno"
+brew "oven-sh/bun/bun"
+
+brew "python@3.12"
+brew "python@3.13"
+brew "python@3.14"
+brew "uv"
+brew "pyenv"
+brew "pipx"
+brew "numpy"
+brew "jupyterlab"
+brew "pydantic"              # (restored)
+
+brew "go"
+brew "rust"
+brew "sccache"
+brew "ruby"
+brew "tcl-tk"
+brew "protobuf"
+brew "platformio"
+brew "tree-sitter"
+brew "ktlint"                # (restored)
+
+# -----------------
+# CONTAINERS / OCI / VMs
+# -----------------
+brew "colima"
+brew "docker"
+brew "docker-compose"
+brew "docker-buildx"
+brew "skopeo"
+brew "crane"
+brew "oras"
+brew "qemu"
+brew "lima"                       # (no name: "limactl")
+
+# -----------------
+# KUBERNETES
+# -----------------
+brew "kubernetes-cli"        # kubectl
+brew "kubectx"
+brew "k9s"
+brew "kustomize"
+brew "helm"
+brew "kind"
+brew "minikube"
+brew "stern"
+brew "kubeseal"
+brew "cilium-cli"
+brew "skaffold"
+brew "tilt"
+
+# -----------------
+# CLOUD / INFRA / IaC
+# -----------------
+brew "awscli"
+brew "azure-cli"
+# gcloud via cask below
+brew "ansible"
 brew "hashicorp/tap/terraform"
-# Vault
+brew "terragrunt"
+brew "tfenv"
+brew "tflint"
+brew "tfsec"
+brew "terraform-docs"
 brew "hashicorp/tap/vault"
-# Localstack cli packaged using pyinstaller
-brew "localstack/tap/localstack-cli"
-# Supabase CLI
-brew "supabase/tap/supabase"
-# A scalable, distributed, collaborative, document-graph database
-brew "surrealdb/tap/surreal"
-# View, print, and comment on PDF documents
+brew "pulumi"
+brew "hcloud"
+brew "checkov"
+brew "semgrep"
+brew "lynis"
+brew "localstack/tap/localstack-cli"  # (restored)
+brew "supabase/tap/supabase"          # (restored)
+
+# -----------------
+# SUPPLY CHAIN / SBOM / SIGNING / SECRETS
+# -----------------
+brew "age"
+brew "sops"
+brew "gnupg"
+brew "pinentry-mac"
+brew "openssl@3"
+brew "anchore/syft/syft"
+brew "grype"
+brew "trivy"
+brew "cosign"
+brew "gitleaks"
+brew "bitwarden-cli"
+brew "ykman"
+brew "osv-scanner"          # (restored)
+
+# -----------------
+# OBSERVABILITY / LOGS / TRACING (LGTM-ish)
+# -----------------
+# brew "opentelemetry-collector"  # not available via Homebrew; install via binary/Docker
+brew "otel-cli"
+brew "prometheus", restart_service: :changed
+brew "grafana"
+brew "loki"                       # core formula (replaces grafana/tap/loki)
+brew "promtail"                   # core formula
+# brew "jaeger"                   # no Homebrew formula; use Docker/binary
+brew "vectordotdev/brew/vector"   # official Vector tap formula
+
+# -----------------
+# NETWORKING / TRAFFIC / SECURITY / PROTOCOLS
+# -----------------
+brew "nmap"
+brew "wireshark"             # CLI; GUI via cask below
+brew "iperf3"
+brew "mtr"
+brew "httpie"
+brew "hurl"
+brew "hey"
+brew "wrk"
+brew "vegeta"
+brew "grpcurl"
+brew "grpcui"
+brew "unbound"
+brew "hashcat"
+brew "john"
+brew "ncrack"
+brew "yara"
+
+# -----------------
+# DATA SYSTEMS & DB CLIENTS / SERVICES
+# -----------------
+brew "sqlite"
+brew "duckdb"
+brew "apache-arrow"
+brew "postgresql@15", restart_service: :changed
+brew "pgcli"
+brew "mysql"
+brew "mycli"
+brew "redis", restart_service: :changed
+brew "memcached"
+brew "zookeeper"
+brew "kafka"
+brew "pinot"
+brew "opensearch"
+brew "cassandra"
+brew "rabbitmq"
+brew "minio"
+brew "nats-server"
+brew "mosquitto"
+brew "sqlc"
+
+# -----------------
+# BIG DATA / STREAM / ANALYTICS (restored)
+# -----------------
+brew "apache-spark"
+brew "apache-flink"
+
+# -----------------
+# WEB / APP SERVERS & DOCS
+# -----------------
+brew "nginx"
+brew "tomcat"                # (restored)
+brew "plantuml"
+brew "graphviz"
+brew "qpdf"
+brew "qrencode"
+
+# -----------------
+# ML / CV / GEO / MEDIA
+# -----------------
+brew "pytorch"
+brew "opencv"
+brew "gdal"
+brew "tesseract"
+brew "ffmpeg"
+brew "imagemagick"
+brew "flamegraph"
+brew "gperftools"            # (restored)
+brew "ios-deploy"            # (restored)
+
+# -----------------
+# BUILD / LINT / QA
+# -----------------
+brew "pre-commit"
+brew "shellcheck"
+brew "actionlint"
+brew "hadolint"
+brew "yamllint"
+brew "ansible-lint"
+brew "markdownlint-cli"
+brew "vale"
+brew "sonar-scanner"         # (restored)
+
+# -----------------
+# CI/CD & LOCAL AUTOMATION
+# -----------------
+brew "act"
+brew "jenkins"
+brew "dagger/tap/dagger"
+brew "travis"
+
+# -----------------
+# SPECIALTY / CROSS-COMPILERS
+# -----------------
+brew "filosottile/musl-cross/musl-cross"
+
+# -----------------
+# APP / DESKTOP CASKS
+# -----------------
 cask "adobe-acrobat-reader"
-# Android SDK component
 cask "android-platform-tools"
-# Web security testing toolkit
 cask "burp-suite"
-# Set of tools to manage resources and applications hosted on Google Cloud
 cask "gcloud-cli"
-# JetBrains tools manager
 cask "jetbrains-toolbox"
-# Minimal installer for conda
 cask "miniconda"
-# Reverse proxy, secure introspectable tunnels to localhost
+cask "mitmproxy"
 cask "ngrok"
-# Collaboration platform for API development
 cask "postman"
-# Music streaming service
-cask "spotify"
-# Video game digital distribution service
-cask "steam"
-# Web browser focusing on security
 cask "tor-browser"
-# Virtual machines UI using QEMU
 cask "utm"
-# Development environment
 cask "vagrant"
-# Network protocol analyzer
 cask "wireshark-app"
-# Free and open source web app scanner
 cask "zap"
+cask "spotify"
+cask "steam"
+
+# Dev UX / Fonts / Terminals
+cask "font-jetbrains-mono-nerd-font"
+cask "font-fira-code-nerd-font"
+cask "iterm2"
+cask "alacritty"
+cask "obsidian"
+cask "stats"
+cask "rectangle"
+
+# -----------------
+# OPTIONAL: TILING WM (uncomment to use)
+# -----------------
+# brew "koekeishiya/formulae/yabai"
+# brew "koekeishiya/formulae/skhd"
+
+# -----------------
+# VSCODE EXTENSIONS
+# -----------------
 vscode "eamodio.gitlens"
 vscode "humao.rest-client"
 vscode "ms-azuretools.vscode-azureresourcegroups"
@@ -350,5 +342,9 @@ vscode "redhat.vscode-yaml"
 vscode "rust-lang.rust-analyzer"
 vscode "vscjava.vscode-gradle"
 vscode "wallabyjs.quokka-vscode"
+
+# -----------------
+# GO TOOLS
+# -----------------
 go "golang.org/x/tools/gopls"
 go "honnef.co/go/tools/cmd/staticcheck"
