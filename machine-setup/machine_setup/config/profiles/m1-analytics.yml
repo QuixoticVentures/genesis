@@ -1,0 +1,382 @@
+# M1 Pro Analytics Environment Profile  
+# Equivalent to package.sh with M1 Pro optimizations and enhanced modularity
+
+profile:
+  name: "M1 Pro Analytics Environment"
+  description: "Analytics-optimized environment for M1 Pro - modular equivalent to package.sh"
+  version: "2.0.0"
+  target_percentile: 99
+  
+migration:
+  legacy_script: "../../machine_setup/package.sh"
+  compatibility_mode: true
+  notes: "Direct replacement for package.sh with enhanced M1 Pro optimizations"
+
+system_requirements:
+  minimum_ram: "16GB"
+  recommended_ram: "32GB"
+  cpu_cores: 8
+  cpu_architecture: "arm64"
+  disk_space: "100GB"
+  
+platform_specific:
+  macos:
+    minimum_version: "12.0"
+    optimizations:
+      apple_silicon: true
+      accelerate_framework: true
+      unified_memory: true
+
+modules:
+  # Base system - M1 Pro optimized
+  base.xcode_tools:
+    enabled: true
+    critical: true
+    
+  base.homebrew:
+    enabled: true
+    critical: true
+    arch_specific: arm64
+
+  # Development tools optimized for analytics
+  development.python:
+    enabled: true
+    version: "3.13"
+    optimization: "m1_native"
+    packages:
+      # Core data science (M1 Pro compatible versions)
+      - "pandas>=2.0.0"
+      - "numpy>=1.24.0"
+      - "matplotlib>=3.6.0"
+      - "seaborn>=0.12.0"
+      - "scipy>=1.10.0"
+      - "plotly>=5.14.0"
+      - "scikit-learn>=1.3.0"
+      # Memory-efficient tools for 16GB RAM
+      - "polars>=0.18.0"
+      - "dask[complete]>=2023.5.0"
+      # Jupyter
+      - "jupyter>=1.0.0"
+      - "jupyterlab>=4.0.0"
+      # Database connectors
+      - "psycopg2-binary"
+      - "sqlalchemy"
+      - "sqlite-utils"
+      # Development tools
+      - "black>=23.0.0"
+      - "isort"
+      - "flake8"
+      - "pytest>=7.0.0"
+      - "mypy"
+  
+  development.nodejs:
+    enabled: true
+    version: "20"
+    arch_optimization: arm64
+    
+  # Analytics-focused databases with M1 Pro memory settings
+  data.databases:
+    enabled: true
+    databases:
+      - postgresql@15
+      - redis
+      - duckdb
+    m1_optimizations:
+      postgresql:
+        shared_buffers: "{{ system.database_shared_buffers }}"
+        effective_cache_size: "{{ system.database_cache_size }}"
+        work_mem: "32MB"
+        maintenance_work_mem: "512MB"
+        max_worker_processes: "{{ system.optimal_threads }}"
+      redis:
+        maxmemory: "2GB"
+        maxmemory_policy: "allkeys-lru"
+    
+  # Container tools with M1 Pro memory limits
+  infrastructure.docker:
+    enabled: true
+    container_runtime: colima
+    m1_settings:
+      cpu: "{{ system.container_cpu }}"
+      memory: "{{ system.container_memory_gb }}GB"
+      disk: "100GB"
+      arch: arm64
+      vm_type: vz
+      vz_rosetta: true
+      
+  infrastructure.kubernetes:
+    enabled: true
+    tools:
+      - kubectl
+      - helm
+      - k9s
+      - kubectx
+
+  # Cloud tools
+  infrastructure.cloud_tools:
+    enabled: true
+    providers:
+      - aws
+      - gcp
+      - azure
+    additional_tools:
+      - terraform
+
+  # Modern CLI tools
+  productivity.cli_tools:
+    enabled: true
+    tools:
+      - eza
+      - bat
+      - fd
+      - ripgrep
+      - fzf
+      - zoxide
+      - starship
+      - jq
+      - yq
+      - htop
+      - btop
+      - tree
+      
+  productivity.shell_config:
+    enabled: true
+    m1_optimizations: true
+
+  # Analytics GUI applications
+  productivity.gui_apps:
+    enabled: true
+    analytics_focus: true
+    apps:
+      - visual-studio-code
+      - datagrip
+      - tableplus
+      
+  # Monitoring tools
+  enterprise.monitoring:
+    enabled: true
+    tools:
+      - grafana
+      - prometheus
+
+optimizations:
+  # M1 Pro specific optimizations (8-10 cores)
+  threading:
+    numpy_threads: 6
+    openblas_threads: 6
+    mkl_threads: 6
+    veclib_maximum_threads: 6
+    omp_num_threads: 6
+    
+  memory:
+    # M1 Pro 16GB optimizations
+    container_memory: "8GB"
+    postgres_shared_buffers: "2GB"
+    postgres_cache_size: "8GB"
+    jupyter_memory_limit: "8GB"
+    
+  build:
+    # M1 Pro build optimizations
+    cc: "clang"
+    cxx: "clang++"
+    archflags: "-arch arm64"
+    cppflags: "-I/opt/homebrew/include"
+    ldflags: "-L/opt/homebrew/lib"
+    pkg_config_path: "/opt/homebrew/lib/pkgconfig"
+
+shell_config:
+  # M1 Pro optimized shell configuration
+  features:
+    - m1_performance_tuning
+    - analytics_functions
+    - memory_management
+    - modern_cli_aliases
+  
+  functions:
+    # M1 Pro optimized functions
+    - py-env
+    - explore
+    - new-project
+    - startup-check
+    - startup-bench
+    - startup-metrics
+    - memory-check
+    
+  aliases:
+    # Modern CLI tools
+    ls: "eza --icons --group-directories-first"
+    ll: "eza -la --icons --group-directories-first"
+    cat: "bat"
+    find: "fd"
+    grep: "rg"
+    cd: "z"  # zoxide
+    
+    # Python/Analytics
+    python: "python3"
+    pip: "python3 -m pip"
+    py: "python3"
+    ipy: "ipython"
+    lab: "jupyter lab"
+    
+    # System monitoring
+    top: "btop"
+
+python_environments:
+  # Analytics environment optimized for M1 Pro
+  analytics:
+    name: "M1 Pro Analytics Environment"
+    python_version: "3.13"
+    location: "~/.python-envs/analytics"
+    packages:
+      - numpy
+      - pandas
+      - matplotlib
+      - seaborn
+      - scipy
+      - plotly
+      - scikit-learn
+      - ipython
+      - jupyter
+      - jupyterlab
+      - notebook
+      - ipywidgets
+      - polars
+      - pyarrow
+      - dask
+      - psycopg2-binary
+      - sqlalchemy
+      - sqlite-utils
+      - black
+      - isort
+      - flake8
+      - pytest
+      - mypy
+
+post_install:
+  actions:
+    - name: "Create M1 Pro directory structure"
+      commands:
+        - "mkdir -p ~/.config"
+        - "mkdir -p ~/.local/bin"
+        - "mkdir -p ~/workspace/{data-projects,ml-experiments,analytics}"
+        - "mkdir -p ~/data/{raw,processed,external}"
+        - "mkdir -p ~/.python-envs"
+    
+    - name: "Start M1 optimized services"
+      commands:
+        - "brew services start postgresql@15"
+        - "brew services start redis"
+        - "colima start --cpu {{ system.container_cpu }} --memory {{ system.container_memory_gb }} --disk 100 --arch arm64 --vm-type vz --vz-rosetta"
+    
+    - name: "Configure PostgreSQL for M1 Pro"
+      commands:
+        - 'echo "# M1 Pro optimized settings" >> /opt/homebrew/var/postgres/postgresql.conf'
+        - 'echo "max_connections = 150" >> /opt/homebrew/var/postgres/postgresql.conf'
+        - 'echo "shared_buffers = {{ system.database_shared_buffers }}" >> /opt/homebrew/var/postgres/postgresql.conf'
+        - 'echo "effective_cache_size = {{ system.database_cache_size }}" >> /opt/homebrew/var/postgres/postgresql.conf'
+        - 'echo "work_mem = 32MB" >> /opt/homebrew/var/postgres/postgresql.conf'
+        - 'echo "maintenance_work_mem = 512MB" >> /opt/homebrew/var/postgres/postgresql.conf'
+        - "brew services restart postgresql@15"
+    
+    - name: "Create databases"
+      commands:
+        - "createdb analytics_dev"
+        - "createdb ml_experiments" 
+        - "createdb data_warehouse"
+    
+    - name: "Install VS Code extensions for analytics"
+      commands:
+        - "code --install-extension ms-python.python"
+        - "code --install-extension ms-python.black-formatter"
+        - "code --install-extension ms-toolsai.jupyter"
+        - "code --install-extension ms-vscode.vscode-json"
+        - "code --install-extension redhat.vscode-yaml"
+    
+    - name: "Configure Git for analytics work"
+      commands:
+        - "git config --global init.defaultBranch main"
+        - "git config --global pull.rebase true"
+        - "git config --global core.editor 'code --wait'"
+
+validation:
+  checks:
+    - name: "M1 Pro system verification"
+      commands:
+        - "uname -m | grep arm64"
+        - "sysctl -n machdep.cpu.brand_string | grep 'Apple M1'"
+        
+    - name: "Python analytics stack"
+      commands:
+        - "python3 --version"
+        - "python3 -c 'import numpy; print(f\"NumPy: {numpy.__version__}\")'"
+        - "python3 -c 'import pandas; print(f\"Pandas: {pandas.__version__}\")'"
+        - "python3 -c 'import matplotlib; print(f\"Matplotlib: {matplotlib.__version__}\")'"
+        - "python3 -c 'import sklearn; print(f\"Scikit-learn: {sklearn.__version__}\")'"
+        - "python3 -c 'import jupyter; print(f\"Jupyter: {jupyter.__version__}\")'"
+    
+    - name: "M1 Pro performance test"
+      python_script: |
+        import time
+        import numpy as np
+        print('🧪 M1 Pro Performance Test:')
+        try:
+            start = time.time()
+            a = np.random.rand(2500, 2500)
+            b = np.random.rand(2500, 2500) 
+            c = np.dot(a, b)
+            end = time.time()
+            duration = end - start
+            print(f'Matrix multiplication (2.5k x 2.5k): {duration:.2f}s')
+            if duration < 0.3:
+                print('🚀 Excellent M1 Pro performance!')
+            elif duration < 0.5:
+                print('✅ Good M1 Pro performance')
+            else:
+                print('⚠️  Performance may need optimization')
+        except Exception as e:
+            print(f'Performance test failed: {e}')
+    
+    - name: "Database connectivity"
+      commands:
+        - "psql -c 'SELECT version();' analytics_dev"
+        - "redis-cli ping"
+        - "duckdb -c 'SELECT 1 as test;'"
+    
+    - name: "Container runtime"
+      commands:
+        - "docker info"
+        - "docker run --rm hello-world"
+
+performance_targets:
+  setup_time_seconds: 2400  # 40 minutes for complete analytics stack
+  matrix_multiplication_2k_seconds: 0.25  # M1 Pro target
+  memory_efficiency_target: 85  # Percent memory utilization
+  success_rate_min: 99.5
+
+utilities:
+  # M1 Pro specific utility scripts
+  health_check:
+    description: "M1 Pro Environment Health Check"
+    script_name: "check-env"
+    
+  jupyter_launcher:
+    description: "M1 Pro optimized Jupyter launcher"
+    script_name: "start-jupyter"
+    
+  memory_monitor:
+    description: "M1 Pro memory monitoring"
+    script_name: "memory-check"
+    
+  performance_benchmark:
+    description: "M1 Pro performance benchmark"
+    script_name: "startup-bench"
+
+quick_reference:
+  commands:
+    - "check-env          - M1 Pro health check"
+    - "activate-analytics - Activate Python environment"
+    - "start-jupyter     - Launch optimized Jupyter Lab"
+    - "new-project <n>   - Create M1 Pro optimized project"
+    - "py-env analytics  - Switch to analytics environment"
+    - "explore <file>    - Memory-efficient data preview"
+    - "memory-check      - Monitor RAM usage"

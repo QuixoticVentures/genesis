@@ -1,0 +1,438 @@
+# Genesis Startup Environment Profile
+# Equivalent to startup.sh with modular architecture and enterprise enhancements
+
+profile:
+  name: "Genesis Startup Environment"
+  description: "Complete Day 1 startup development environment - modular equivalent to startup.sh"
+  version: "2.0.0"
+  target_percentile: 99.999
+  
+migration:
+  legacy_script: "../../machine_setup/startup.sh"
+  compatibility_mode: true
+  notes: "Direct replacement for startup.sh with enhanced modularity and enterprise features"
+
+system_requirements:
+  minimum_ram: "8GB"
+  recommended_ram: "16GB"
+  cpu_cores: 4
+  disk_space: "50GB"
+
+modules:
+  # Base system - Critical foundation
+  base.xcode_tools:
+    enabled: true
+    critical: true
+  base.homebrew:
+    enabled: true
+    critical: true
+
+  # Development languages and runtimes
+  development.python:
+    enabled: true
+    version: "3.13"
+    packages:
+      - django
+      - fastapi
+      - flask
+      - streamlit
+      - uvicorn
+      - gunicorn
+      - pytest
+      - pytest-cov
+      - black
+      - flake8
+      - mypy
+  
+  development.nodejs:
+    enabled: true
+    version: "20"
+    global_packages:
+      - typescript
+      - "@nestjs/cli"
+      - "@angular/cli"
+      - create-react-app
+      - next
+      - nuxt
+      - vite
+      - webpack
+      - rollup
+      - esbuild
+      - jest
+      - vitest
+      - cypress
+      - playwright
+      - "@storybook/cli"
+  
+  development.go:
+    enabled: true
+    
+  development.rust:
+    enabled: true
+    
+  development.java:
+    enabled: true
+    versions: [11, 17]
+    
+  development.ruby:
+    enabled: true
+    
+  development.php:
+    enabled: true
+
+  # Infrastructure and DevOps tools
+  infrastructure.docker:
+    enabled: true
+    
+  infrastructure.kubernetes:
+    enabled: true
+    tools:
+      - kubectl
+      - helm
+      - k9s
+      - kubectx
+      - kind
+      - minikube
+    
+  infrastructure.terraform:
+    enabled: true
+    additional_tools:
+      - terragrunt
+      - ansible
+      - packer
+      - vagrant
+    
+  infrastructure.cloud_tools:
+    enabled: true
+    providers:
+      - aws
+      - gcp
+      - azure
+    
+  # CI/CD tools
+  infrastructure.cicd:
+    enabled: true
+    tools:
+      - gh
+      - gitlab-runner
+      - act
+
+  # Data and analytics engineering
+  data.databases:
+    enabled: true
+    databases:
+      - postgresql@15
+      - mysql
+      - redis
+      - mongodb
+      - elasticsearch
+      - duckdb
+      - clickhouse
+    optimize_for_system: true
+    
+  data.analytics:
+    enabled: true
+    tools:
+      - apache-spark
+      - kafka
+      - apache-airflow
+    python_packages:
+      - pandas
+      - polars
+      - numpy
+      - scipy
+      - scikit-learn
+      - tensorflow
+      - torch
+      - dask
+      - ray
+      - jupyter
+      - jupyterlab
+      - matplotlib
+      - plotly
+      - seaborn
+      - dbt-core
+      - dbt-postgres
+      - great-expectations
+      - prefect
+      - dagster
+      - mlflow
+
+  # Security engineering tools
+  security.tools:
+    enabled: true
+    tools:
+      - nmap
+      - wireshark
+      - hashcat
+      - john
+      - metasploit
+      - burp-suite
+      - owasp-zap
+    
+  security.secrets:
+    enabled: true
+    tools:
+      - vault
+      - sops
+      - age
+      - gpg
+      
+  security.scanning:
+    enabled: true
+    npm_packages:
+      - snyk
+      - audit-ci
+      - "@cyclonedx/cyclonedx-npm"
+    python_packages:
+      - bandit
+      - safety
+      - semgrep
+
+  # Product engineering
+  productivity.design_tools:
+    enabled: true
+    apps:
+      - figma
+      - sketch
+      - principle
+      - framer
+      
+  productivity.mobile_dev:
+    enabled: true
+    tools:
+      - ios-deploy
+      - cocoapods
+      - fastlane
+      - react-native-cli
+      - "@react-native-community/cli"
+
+  # Growth and marketing engineering
+  productivity.marketing_tools:
+    enabled: true
+    npm_packages:
+      - lighthouse
+      - "@google/site-kit"
+      - gtmetrix-cli
+      - web-vitals
+      - "@contentful/cli"
+      - "@sanity/cli"
+      - strapi
+      - ghost-cli
+    python_packages:
+      - sendgrid
+      - mailchimp-marketing
+      - twilio
+
+  # Sales and customer engineering
+  productivity.customer_tools:
+    enabled: true
+    npm_packages:
+      - "@hubspot/cli"
+      - "@salesforce/cli"
+      - stripe-cli
+    python_packages:
+      - stripe
+      - paypal-rest-sdk
+      - slack-sdk
+      - discord-webhook
+      - zoom-sdk
+
+  # Modern CLI and productivity tools
+  productivity.cli_tools:
+    enabled: true
+    tools:
+      - eza
+      - bat
+      - fd
+      - ripgrep
+      - fzf
+      - zoxide
+      - starship
+      - jq
+      - yq
+      - httpie
+      - curlie
+      - htop
+      - btop
+      - glances
+      - tree
+      - watch
+      - tmux
+      - neovim
+      - git-delta
+      - lazygit
+      - tig
+      - gh-dash
+      - glow
+      
+  productivity.shell_config:
+    enabled: true
+    depends_on: [productivity.cli_tools]
+
+  # GUI applications
+  productivity.gui_apps:
+    enabled: true
+    apps:
+      - visual-studio-code
+      - jetbrains-toolbox
+      - docker
+      - postman
+      - insomnia
+      - tableplus
+      - datagrip
+      - mongodb-compass
+      - robo-3t
+      - redis-insights
+      - grafana
+      - prometheus
+      - elastic-kibana
+      - linear-linear
+      - notion
+      - slack
+      - discord
+      - zoom
+      - loom
+      - chrome-canary
+      - firefox-developer-edition
+
+optimizations:
+  threading:
+    numpy_threads: "{{ system.optimal_threads }}"
+    openblas_threads: "{{ system.optimal_threads }}"
+    mkl_threads: "{{ system.optimal_threads }}"
+    
+  memory:
+    container_memory: "{{ system.container_memory_gb }}GB"
+    database_shared_buffers: "{{ system.database_shared_buffers }}"
+    database_cache_size: "{{ system.database_cache_size }}"
+    
+  platform:
+    package_manager: "{{ system.package_manager }}"
+    shell: "{{ system.shell }}"
+    system_tier: "{{ system.system_tier }}"
+
+shell_config:
+  # Comprehensive shell configuration equivalent to startup.sh
+  features:
+    - modern_aliases
+    - development_functions
+    - startup_helpers
+    - performance_optimization
+    - git_enhancements
+  
+  aliases:
+    # Modern CLI replacements
+    ls: "eza --icons --group-directories-first"
+    ll: "eza -la --icons --group-directories-first"
+    tree: "eza --tree --icons"
+    cat: "bat"
+    find: "fd"
+    grep: "rg"
+    
+    # Git shortcuts
+    g: "git"
+    gs: "git status"
+    ga: "git add"
+    gc: "git commit"
+    gp: "git push"
+    gl: "git pull"
+    gd: "git diff"
+    gco: "git checkout"
+    gb: "git branch"
+    glog: "git log --oneline --graph"
+    
+    # Docker shortcuts
+    d: "docker"
+    dc: "docker-compose"
+    dps: "docker ps"
+    di: "docker images"
+    
+    # Kubernetes shortcuts
+    k: "kubectl"
+    kx: "kubectx"
+    kns: "kubens"
+    
+    # Development shortcuts
+    python: "python3"
+    pip: "pip3"
+    py: "python3"
+    n: "node"
+    nr: "npm run"
+    ni: "npm install"
+    nid: "npm install --save-dev"
+    nig: "npm install -g"
+
+  functions:
+    # Project creation functions equivalent to startup.sh
+    - new-fullstack
+    - new-saas
+    - new-mobile
+    - dev-env
+    - deploy-vercel
+    - deploy-netlify
+    - db-connect
+    - api-test
+
+post_install:
+  # Actions to perform after installation
+  actions:
+    - name: "Configure Git"
+      commands:
+        - "git config --global init.defaultBranch main"
+        - "git config --global pull.rebase true"
+        - "git config --global core.editor 'code --wait'"
+    
+    - name: "Start essential services"
+      commands:
+        - "brew services start postgresql@15"
+        - "brew services start redis"
+        - "colima start --cpu {{ system.container_cpu }} --memory {{ system.container_memory_gb }} --disk 100 --arch arm64"
+    
+    - name: "Install VS Code extensions"
+      commands:
+        - "code --install-extension ms-python.python"
+        - "code --install-extension ms-python.black-formatter"
+        - "code --install-extension ms-toolsai.jupyter"
+        - "code --install-extension ms-vscode.vscode-json"
+        - "code --install-extension redhat.vscode-yaml"
+    
+    - name: "Create workspace structure"
+      commands:
+        - "mkdir -p ~/workspace/{data-projects,ml-experiments,analytics,full-stack,mobile,saas}"
+
+validation:
+  # Validation checks equivalent to startup.sh verification
+  checks:
+    - name: "Development languages"
+      commands:
+        - "python3 --version"
+        - "node --version"
+        - "go version"
+        - "rustc --version"
+        - "java --version"
+    
+    - name: "Database connectivity"
+      commands:
+        - "psql --version"
+        - "redis-cli ping"
+        - "mongosh --version"
+    
+    - name: "Container runtime"
+      commands:
+        - "docker version"
+        - "kubectl version --client"
+    
+    - name: "Cloud tools"
+      commands:
+        - "aws --version"
+        - "gcloud --version"
+        - "az --version"
+        - "terraform --version"
+
+performance_targets:
+  # Performance expectations for this profile
+  setup_time_seconds: 1800  # 30 minutes
+  cpu_utilization_max: 80
+  memory_utilization_max: 85
+  success_rate_min: 99.9

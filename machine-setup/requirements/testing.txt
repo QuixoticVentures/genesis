@@ -1,0 +1,20 @@
+# Testing and quality assurance dependencies
+-r dev.txt
+
+# Additional testing tools
+pytest-xdist>=3.3.1  # Parallel test execution
+pytest-benchmark>=4.0.0  # Performance benchmarking
+pytest-timeout>=2.1.0  # Test timeout handling
+pytest-html>=3.2.0  # HTML test reports
+
+# Load testing and performance
+locust>=2.16.1  # Load testing
+memory-profiler>=0.61.0  # Memory profiling
+
+# Security testing
+bandit>=1.7.5  # Security linting
+safety>=2.3.5  # Dependency vulnerability scanning
+
+# Coverage and reporting
+coverage>=7.3.0
+codecov>=2.1.13

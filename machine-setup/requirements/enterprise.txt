@@ -1,0 +1,28 @@
+# Enterprise-specific dependencies
+-r base.txt
+
+# LDAP and Active Directory
+python-ldap>=3.4.0
+ldap3>=2.9.1
+
+# Certificate management
+pyOpenSSL>=23.2.0
+certifi>=2023.7.22
+
+# Network and proxy support
+urllib3>=2.0.4
+httpx>=0.24.1
+pysocks>=1.7.1
+
+# Security and compliance
+bcrypt>=4.0.1
+paramiko>=3.3.1  # SSH client
+keyring>=24.2.0  # Secure credential storage
+
+# Enterprise monitoring
+prometheus-client>=0.17.1
+structlog>=23.1.0  # Structured logging
+
+# Configuration management
+consul-python>=1.1.0  # Optional Consul integration
+hvac>=1.2.1  # HashiCorp Vault client

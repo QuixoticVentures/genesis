@@ -1,0 +1,108 @@
+# Default Elite Setup Profile
+# Basic development environment suitable for most users
+
+profile:
+  name: "Default Development Environment"
+  description: "Standard development environment with essential tools"
+  version: "2.0.0"
+  target_percentile: 90
+
+system_requirements:
+  minimum_ram: "4GB"
+  recommended_ram: "8GB"
+  cpu_cores: 2
+  disk_space: "20GB"
+
+modules:
+  # Essential base system
+  base.xcode_tools:
+    enabled: true
+    critical: true
+    platform_specific: ["Darwin"]
+    
+  base.homebrew:
+    enabled: true
+    critical: true
+    platform_specific: ["Darwin"]
+
+  # Core development languages
+  development.python:
+    enabled: true
+    version: "3.11"
+    
+  development.nodejs:
+    enabled: true
+    version: "18"
+
+  # Basic development tools
+  development.git:
+    enabled: true
+    
+  # Modern CLI tools
+  productivity.cli_tools:
+    enabled: true
+    essential_only: true
+    tools:
+      - eza
+      - bat
+      - fd
+      - ripgrep
+      - fzf
+      - git-delta
+      
+  productivity.shell_config:
+    enabled: true
+    basic_config: true
+
+  # Essential GUI applications
+  productivity.gui_apps:
+    enabled: true
+    essential_only: true
+    apps:
+      - visual-studio-code
+
+optimizations:
+  threading:
+    numpy_threads: "auto"
+    
+  memory:
+    conservative_usage: true
+
+shell_config:
+  features:
+    - basic_aliases
+    - git_shortcuts
+    
+  aliases:
+    # Essential aliases only
+    ls: "eza --icons"
+    ll: "eza -la --icons"
+    cat: "bat"
+    
+    # Git shortcuts
+    g: "git"
+    gs: "git status"
+    ga: "git add"
+    gc: "git commit"
+
+post_install:
+  actions:
+    - name: "Configure Git basics"
+      commands:
+        - "git config --global init.defaultBranch main"
+        
+    - name: "Create basic workspace"
+      commands:
+        - "mkdir -p ~/workspace"
+
+validation:
+  checks:
+    - name: "Basic development tools"
+      commands:
+        - "python3 --version"
+        - "node --version"
+        - "git --version"
+
+performance_targets:
+  setup_time_seconds: 600  # 10 minutes
+  success_rate_min: 99.0

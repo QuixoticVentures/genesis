@@ -1,0 +1,37 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find:*)",
+      "Bash(python:*)",
+      "Bash(pip3 install:*)",
+      "Bash(source:*)",
+      "Bash(pip install:*)",
+      "Bash(machine-setup:*)",
+      "Bash(echo \"Exit code: $?\")",
+      "Bash(echo $?)",
+      "Bash(node:*)",
+      "Bash(go:*)",
+      "Bash(docker:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Bash(npm:*)",
+      "Bash(echo $PATH)",
+      "Bash(nvm:*)",
+      "Bash(pnpm:*)",
+      "Bash(yarn --version)",
+      "Read(//Users/chuckbook/**)",
+      "Bash(time npm:*)",
+      "Bash(time node:*)",
+      "Bash(echo $NODE_ENV)",
+      "Bash(brew:*)",
+      "Bash(cat:*)",
+      "Bash(export NVM_DIR=\"$HOME/.nvm\")",
+      "Bash([ -s \"$NVM_DIR/nvm.sh\" ])",
+      "Bash(. \"$NVM_DIR/nvm.sh\")",
+      "Bash(tree:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
