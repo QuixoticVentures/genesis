@@ -190,5 +190,10 @@ machine_setup/day1_startup_setup_*.log
 # ============================================================
 # Project Specific
 # ============================================================
+# External vendor repositories (cloned third-party projects)
+# These should not be tracked in our repo
+genesis/db/supabase/
+genesis/db/surrealdb/
+
 # Keep these patterns for project-specific needs
 # Add project-specific ignores below as needed
