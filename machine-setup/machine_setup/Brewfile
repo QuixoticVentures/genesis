@@ -8,28 +8,34 @@
 #
 # Install:
 #   brew bundle --file=./Brewfile
-# Snapshot/update:
+# Install with lock file (reproducible):
+#   brew bundle install --file=./Brewfile --no-lock
+#   Note: Homebrew doesn't generate lock files like package.json.lock
+#   To ensure reproducibility, commit after `brew bundle dump` to track exact versions
+# Snapshot/update (regenerate from installed packages):
 #   brew bundle dump --file=./Brewfile --force --describe
-# Cleanup:
-#   brew bundle cleanup --file=./Brewfile
+# Check what's missing:
+#   brew bundle check --file=./Brewfile
+# Cleanup (remove packages not in Brewfile):
+#   brew bundle cleanup --file=./Brewfile --force
 #
 # FIRST-TIME SETUP ORDER:
 # 1. Install Xcode Command Line Tools: xcode-select --install
 # 2. Install Homebrew: /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 # 3. Run: brew bundle --file=./Brewfile
 # 4. Configure language environments:
-#    - Node: volta setup (already installed via brew)
-#    - Python: pyenv init, uv venv setup
+#    - Node: volta install node@lts (volta manages versions automatically)
+#    - Python: pyenv install 3.12.12 && pyenv global 3.12.12 (use pyenv for all Python versions)
 #    - Go: export GOPATH=$HOME/go
+#    - Run: echo 'eval "$(pyenv init -)"' >> ~/.zshrc (or ~/.bashrc)
+#    - Run: echo 'eval "$(pyenv virtualenv-init -)"' >> ~/.zshrc (for virtualenv support)
 # 5. Configure shell: source .bashrc/.zshrc for PATH updates
 
 # -----------------
 # TAPS
 # -----------------
-# tap "homebrew/core"           # remove (implicit)
-# tap "homebrew/cask"           # remove (implicit)
-# tap "homebrew/cask-fonts"     # DEPRECATED
-# tap "homebrew/cask-versions"  # DEPRECATED
+# Note: homebrew/core and homebrew/cask are implicit and don't need to be listed
+# Note: homebrew/cask-fonts and homebrew/cask-versions are deprecated; fonts are now in homebrew/cask
 tap "hashicorp/tap"
 tap "localstack/tap"
 tap "mongodb/brew"
@@ -94,35 +100,32 @@ brew "exiftool"
 # -----------------
 # LANGUAGES & TOOLCHAINS
 # -----------------
-brew "openjdk"
-brew "openjdk@17"
-brew "openjdk@11"
+# Java: keeping multiple versions for compatibility testing
+brew "openjdk"               # Latest OpenJDK (currently 23+)
+brew "openjdk@17"            # LTS version - recommended for most projects
+brew "openjdk@11"            # Older LTS - still used by some legacy projects
 brew "maven"
 brew "gradle"
 
-brew "node"
-brew "yarn"
-brew "volta"
-brew "pnpm"
-brew "deno"
-brew "oven-sh/bun/bun"
+# Node: using volta as version manager (removes need for brew node)
+brew "volta"                 # Primary Node version manager - handles node, npm, yarn versions per-project
+brew "pnpm"                  # Fast, disk-efficient package manager
+brew "deno"                  # Modern JavaScript/TypeScript runtime
+brew "oven-sh/bun/bun"       # Fast all-in-one JavaScript runtime
 
-brew "python@3.12"
-brew "python@3.13"
-brew "python@3.14"
-brew "uv"
-brew "pyenv"
-brew "pipx"
-brew "numpy"
-brew "jupyterlab"
-brew "pydantic"              # (restored)
+# Python: using pyenv as version manager (install Python versions via: pyenv install 3.x.x)
+brew "pyenv"                 # Primary Python version manager - install any Python version
+brew "pyenv-virtualenv"      # pyenv plugin for virtualenv management
+brew "uv"                    # Fast Python package installer and resolver (complements pyenv)
+brew "pipx"                  # Install Python CLI tools in isolated environments
+# Note: numpy, jupyterlab, pydantic should be installed in virtual environments via pip/uv, not globally via brew
 
 brew "go"
 brew "rust"
 brew "sccache"               # Shared compilation cache for Rust/C++; speeds up rebuilds
-brew "ruby"
+brew "ruby"                  # System Ruby (consider rbenv for multiple versions if needed)
 brew "tcl-tk"                # Required for Python tkinter GUI support
-brew "protobuf"
+brew "protobuf@27"           # Protocol Buffers v27 (pinned for stability with gRPC)
 brew "platformio"            # IoT/embedded development platform (Arduino, ESP32, etc.)
 brew "tree-sitter"           # Parser generator for syntax highlighting in editors
 brew "ktlint"                # (restored)
@@ -233,14 +236,17 @@ brew "yara"
 brew "sqlite"
 brew "duckdb"                # In-process analytical database; SQLite for analytics
 brew "apache-arrow"
-brew "postgresql@15", restart_service: :changed
+brew "postgresql@15", restart_service: :changed   # PostgreSQL 15 (pinned LTS version)
 brew "pgcli"
-brew "mysql", restart_service: :changed
+brew "mysql@8.0", restart_service: :changed       # MySQL 8.0 (pinned for stability)
 brew "mycli"
 brew "redis", restart_service: :changed
 brew "memcached", restart_service: :changed
 brew "zookeeper", restart_service: :changed
 brew "kafka", restart_service: :changed
+# Note: Kafka 4.x uses KRaft mode (no ZooKeeper). If post-install fails, manually format storage:
+#   /opt/homebrew/bin/kafka-storage format --standalone -t $(uuidgen) -c /opt/homebrew/etc/kafka/controller.properties
+#   Or configure /opt/homebrew/etc/kafka/server.properties for your use case
 brew "pinot", restart_service: :changed
 brew "opensearch", restart_service: :changed
 brew "cassandra", restart_service: :changed
@@ -306,6 +312,14 @@ brew "travis"
 brew "filosottile/musl-cross/musl-cross"  # Cross-compiler for static Linux binaries (musl libc)
 
 # -----------------
+# TILING WINDOW MANAGER (optional)
+# -----------------
+# Uncomment these if you want to use yabai (tiling window manager) and skhd (hotkey daemon)
+# These provide i3/dwm-like tiling window management on macOS
+# brew "koekeishiya/formulae/yabai"
+# brew "koekeishiya/formulae/skhd"
+
+# -----------------
 # APP / DESKTOP CASKS
 # -----------------
 cask "adobe-acrobat-reader"
@@ -333,12 +347,6 @@ cask "alacritty"
 cask "obsidian"
 cask "stats"
 cask "rectangle"
-
-# -----------------
-# OPTIONAL: TILING WM (uncomment to use)
-# -----------------
-# brew "koekeishiya/formulae/yabai"
-# brew "koekeishiya/formulae/skhd"
 
 # -----------------
 # VSCODE EXTENSIONS

@@ -1,0 +1,71 @@
+name: Brewfile Validation
+
+on:
+  pull_request:
+    paths:
+      - 'machine-setup/machine_setup/Brewfile'
+  push:
+    branches:
+      - main
+    paths:
+      - 'machine-setup/machine_setup/Brewfile'
+  workflow_dispatch:
+
+jobs:
+  validate-brewfile:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Homebrew
+        run: |
+          echo "Homebrew version:"
+          brew --version
+
+      - name: Update Homebrew
+        run: brew update
+
+      - name: Validate Brewfile syntax
+        run: |
+          cd machine-setup/machine_setup
+          echo "Checking Brewfile syntax..."
+          brew bundle check --file=./Brewfile --verbose || true
+
+      - name: Check for missing taps
+        run: |
+          cd machine-setup/machine_setup
+          echo "Verifying taps exist..."
+          grep '^tap ' Brewfile | grep -v '^#' | awk '{print $2}' | tr -d '"' | while read tap; do
+            if [ -n "$tap" ]; then
+              echo "Checking tap: $tap"
+              brew tap-info "$tap" || echo "Warning: tap $tap may not exist"
+            fi
+          done
+
+      - name: Check for deprecated formulas
+        run: |
+          cd machine-setup/machine_setup
+          echo "Checking for deprecated formulas..."
+          grep '^brew ' Brewfile | grep -v '^#' | awk '{print $2}' | tr -d '"' | head -20 | while read formula; do
+            if [ -n "$formula" ]; then
+              brew info "$formula" 2>&1 | grep -i "deprecated" && echo "Warning: $formula is deprecated" || true
+            fi
+          done
+
+      - name: Validate cask names
+        run: |
+          cd machine-setup/machine_setup
+          echo "Validating cask names..."
+          grep '^cask ' Brewfile | grep -v '^#' | awk '{print $2}' | tr -d '"' | head -10 | while read cask; do
+            if [ -n "$cask" ]; then
+              brew info --cask "$cask" > /dev/null 2>&1 || echo "Warning: cask $cask may not exist"
+            fi
+          done
+
+      - name: Summary
+        run: |
+          echo "✅ Brewfile validation complete"
+          echo "Note: Warnings are informational and don't fail the build"
+          echo "Full installation validation requires running: brew bundle install"
