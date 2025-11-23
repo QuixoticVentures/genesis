@@ -1,10 +1,27 @@
 # ============================================================
 # Consolidated Day-1 FOSS Engineering Brewfile (double-checked)
 # ============================================================
+# Last validated: 2025-11-23
+# Target OS: macOS (Darwin 24.6.0)
+# Purpose: Comprehensive FOSS engineering environment
+# Maintenance: Review quarterly, update monthly
+#
 # Install:
 #   brew bundle --file=./Brewfile
 # Snapshot/update:
 #   brew bundle dump --file=./Brewfile --force --describe
+# Cleanup:
+#   brew bundle cleanup --file=./Brewfile
+#
+# FIRST-TIME SETUP ORDER:
+# 1. Install Xcode Command Line Tools: xcode-select --install
+# 2. Install Homebrew: /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+# 3. Run: brew bundle --file=./Brewfile
+# 4. Configure language environments:
+#    - Node: volta setup (already installed via brew)
+#    - Python: pyenv init, uv venv setup
+#    - Go: export GOPATH=$HOME/go
+# 5. Configure shell: source .bashrc/.zshrc for PATH updates
 
 # -----------------
 # TAPS
@@ -41,8 +58,8 @@ brew "cmake"
 brew "ninja"
 brew "llvm"
 brew "gcc"                   # (restored from your list)
-brew "pkgconf"
-brew "readline"
+brew "pkgconf"               # pkg-config replacement; needed for compiling many packages
+brew "readline"              # Required for Python, Ruby builds with pyenv/rbenv
 brew "git"
 brew "git-lfs"
 brew "gh"
@@ -102,12 +119,12 @@ brew "pydantic"              # (restored)
 
 brew "go"
 brew "rust"
-brew "sccache"
+brew "sccache"               # Shared compilation cache for Rust/C++; speeds up rebuilds
 brew "ruby"
-brew "tcl-tk"
+brew "tcl-tk"                # Required for Python tkinter GUI support
 brew "protobuf"
-brew "platformio"
-brew "tree-sitter"
+brew "platformio"            # IoT/embedded development platform (Arduino, ESP32, etc.)
+brew "tree-sitter"           # Parser generator for syntax highlighting in editors
 brew "ktlint"                # (restored)
 
 # -----------------
@@ -117,24 +134,24 @@ brew "colima"
 brew "docker"
 brew "docker-compose"
 brew "docker-buildx"
-brew "skopeo"
-brew "crane"
-brew "oras"
+brew "skopeo"                # Work with container images without Docker daemon
+brew "crane"                 # Container registry manipulation (Google)
+brew "oras"                  # OCI Registry As Storage - push/pull artifacts
 brew "qemu"
-brew "lima"                       # (no name: "limactl")
+brew "lima"                       # Lightweight VM manager (command: limactl); alternative to Docker Desktop
 
 # -----------------
 # KUBERNETES
 # -----------------
 brew "kubernetes-cli"        # kubectl
-brew "kubectx"
+brew "kubectx"               # Fast context/namespace switching (kubectx + kubens)
 brew "k9s"
 brew "kustomize"
 brew "helm"
 brew "kind"
 brew "minikube"
-brew "stern"
-brew "kubeseal"
+brew "stern"                 # Multi-pod log tailing for Kubernetes
+brew "kubeseal"              # Encrypt Kubernetes secrets for GitOps (Sealed Secrets)
 brew "cilium-cli"
 brew "skaffold"
 brew "tilt"
@@ -148,7 +165,7 @@ brew "azure-cli"
 brew "ansible"
 brew "hashicorp/tap/terraform"
 brew "terragrunt"
-brew "tfenv"
+brew "tfenv"                 # Terraform version manager
 brew "tflint"
 brew "tfsec"
 brew "terraform-docs"
@@ -167,7 +184,7 @@ brew "supabase/tap/supabase"          # (restored)
 brew "age"
 brew "sops"
 brew "gnupg"
-brew "pinentry-mac"
+brew "pinentry-mac"              # Required for GPG signing in GUI contexts (Git commits, etc.)
 brew "openssl@3"
 brew "anchore/syft/syft"
 brew "grype"
@@ -175,20 +192,20 @@ brew "trivy"
 brew "cosign"
 brew "gitleaks"
 brew "bitwarden-cli"
-brew "ykman"
+brew "ykman"                 # YubiKey Manager CLI
 brew "osv-scanner"          # (restored)
 
 # -----------------
 # OBSERVABILITY / LOGS / TRACING (LGTM-ish)
 # -----------------
-# brew "opentelemetry-collector"  # not available via Homebrew; install via binary/Docker
-brew "otel-cli"
+# brew "opentelemetry-collector"  # Not available via Homebrew; install via binary/Docker
+brew "otel-cli"              # OpenTelemetry CLI for testing/debugging traces
 brew "prometheus", restart_service: :changed
-brew "grafana"
-brew "loki"                       # core formula (replaces grafana/tap/loki)
-brew "promtail"                   # core formula
-# brew "jaeger"                   # no Homebrew formula; use Docker/binary
-brew "vectordotdev/brew/vector"   # official Vector tap formula
+brew "grafana", restart_service: :changed
+brew "loki", restart_service: :changed        # Log aggregation system (LGTM stack)
+brew "promtail", restart_service: :changed   # Log shipping agent for Loki
+# brew "jaeger"                   # No Homebrew formula; use Docker/binary for distributed tracing
+brew "vectordotdev/brew/vector", restart_service: :changed   # High-performance observability data pipeline
 
 # -----------------
 # NETWORKING / TRAFFIC / SECURITY / PROTOCOLS
@@ -214,24 +231,24 @@ brew "yara"
 # DATA SYSTEMS & DB CLIENTS / SERVICES
 # -----------------
 brew "sqlite"
-brew "duckdb"
+brew "duckdb"                # In-process analytical database; SQLite for analytics
 brew "apache-arrow"
 brew "postgresql@15", restart_service: :changed
 brew "pgcli"
-brew "mysql"
+brew "mysql", restart_service: :changed
 brew "mycli"
 brew "redis", restart_service: :changed
-brew "memcached"
-brew "zookeeper"
-brew "kafka"
-brew "pinot"
-brew "opensearch"
-brew "cassandra"
-brew "rabbitmq"
-brew "minio"
-brew "nats-server"
-brew "mosquitto"
-brew "sqlc"
+brew "memcached", restart_service: :changed
+brew "zookeeper", restart_service: :changed
+brew "kafka", restart_service: :changed
+brew "pinot", restart_service: :changed
+brew "opensearch", restart_service: :changed
+brew "cassandra", restart_service: :changed
+brew "rabbitmq", restart_service: :changed
+brew "minio", restart_service: :changed
+brew "nats-server", restart_service: :changed
+brew "mosquitto", restart_service: :changed
+brew "sqlc"                  # Generate type-safe Go from SQL
 
 # -----------------
 # BIG DATA / STREAM / ANALYTICS (restored)
@@ -242,8 +259,8 @@ brew "apache-flink"
 # -----------------
 # WEB / APP SERVERS & DOCS
 # -----------------
-brew "nginx"
-brew "tomcat"                # (restored)
+brew "nginx", restart_service: :changed
+brew "tomcat", restart_service: :changed
 brew "plantuml"
 brew "graphviz"
 brew "qpdf"
@@ -254,13 +271,13 @@ brew "qrencode"
 # -----------------
 brew "pytorch"
 brew "opencv"
-brew "gdal"
-brew "tesseract"
+brew "gdal"                  # Geospatial Data Abstraction Library for GIS
+brew "tesseract"             # OCR engine for text extraction from images
 brew "ffmpeg"
 brew "imagemagick"
-brew "flamegraph"
-brew "gperftools"            # (restored)
-brew "ios-deploy"            # (restored)
+brew "flamegraph"            # Stack trace visualizer for performance profiling
+brew "gperftools"            # Google Performance Tools (CPU/heap profiling)
+brew "ios-deploy"            # Deploy iOS apps to connected devices via CLI
 
 # -----------------
 # BUILD / LINT / QA
@@ -278,15 +295,15 @@ brew "sonar-scanner"         # (restored)
 # -----------------
 # CI/CD & LOCAL AUTOMATION
 # -----------------
-brew "act"
-brew "jenkins"
+brew "act"                   # Run GitHub Actions locally
+brew "jenkins", restart_service: :changed
 brew "dagger/tap/dagger"
 brew "travis"
 
 # -----------------
 # SPECIALTY / CROSS-COMPILERS
 # -----------------
-brew "filosottile/musl-cross/musl-cross"
+brew "filosottile/musl-cross/musl-cross"  # Cross-compiler for static Linux binaries (musl libc)
 
 # -----------------
 # APP / DESKTOP CASKS
@@ -326,6 +343,8 @@ cask "rectangle"
 # -----------------
 # VSCODE EXTENSIONS
 # -----------------
+# NOTE: Consider using VS Code Settings Sync for cross-machine extension management
+# These extensions can be installed via: code --install-extension <extension-id>
 vscode "eamodio.gitlens"
 vscode "humao.rest-client"
 vscode "ms-azuretools.vscode-azureresourcegroups"
