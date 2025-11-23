@@ -1,2 +1,15 @@
+# Machine Setup Script Directory - Local Ignores Only
+# (Most patterns are in root .gitignore)
+
+# Local backup directory
 .brew-backups/
+
+# Old log files (logs should go to ~/.machine-setup/logs/)
+*.log
 brewfile-maintenance.log
+m1_pro_setup_*.log
+day1_startup_setup_*.log
+
+# Temporary test files
+*.test.sh
+*.tmp

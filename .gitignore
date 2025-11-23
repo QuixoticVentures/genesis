@@ -1,18 +1,159 @@
-# Ignore macOS system files
+# ============================================================
+# Genesis Project - Consolidated .gitignore
+# ============================================================
+
+# ============================================================
+# Operating Systems
+# ============================================================
+# macOS
 .DS_Store
+.DS_Store?
 .AppleDouble
 .LSOverride
+._*
+.Spotlight-V100
+.Trashes
 
-# Ignore Windows system files
+# Windows
 Thumbs.db
 ehthumbs.db
 Desktop.ini
+$RECYCLE.BIN/
 
-# Ignore Linux system files
+# Linux
 .Trash-*
 .directory
+*~
 
-# Ignore compiled files
+# ============================================================
+# IDEs and Editors
+# ============================================================
+# VSCode
+.vscode/
+*.code-workspace
+
+# JetBrains IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+*.swp
+*.swo
+*.swn
+*.un~
+.netrwhist
+
+# Emacs
+*~
+\#*\#
+.\#*
+
+# ============================================================
+# Python
+# ============================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+.python-envs/
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Unit test / coverage
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+cover/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# pyenv
+.python-version
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# ============================================================
+# Node.js / JavaScript
+# ============================================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Build outputs
+dist/
+build/
+
+# ============================================================
+# Logs and Databases
+# ============================================================
+*.log
+*.sql
+*.sqlite
+*.sqlite3
+*.db
+
+# Machine setup logs (centralized location is fine)
+# But ignore local log files in script directories
+**/machine_setup/*.log
+**/machine_setup/**/*.log
+
+# ============================================================
+# Temporary and Cache Files
+# ============================================================
+*.tmp
+*.temp
+*.bak
+*.cache
+*.swp
+
+# ============================================================
+# Build Artifacts
+# ============================================================
 *.o
 *.a
 *.so
@@ -21,93 +162,33 @@ Desktop.ini
 *.exe
 *.out
 *.app
-
-# Ignore logs and databases
-*.log
-*.sql
-*.sqlite
-*.db
-*/db/*
-
-# Ignore cache and temporary files
-*.cache
-*.bak
-*.swp
-*.swo
-*.tmp
-*.swn
-*.pyc
-*.pyo
-*.pyd
-__pycache__/
-
-# Ignore build and distribution directories
-bin/
-obj/
-dist/
-debug/
-release/
-_build/
-_deps/
-packages/
-*.egg-info/
-*.egg
-*.pyc
-*.pyo
-*.pyd
 *.class
 
-# Ignore various IDE and editor files
-.vscode/
-*.sublime*
-*.iml
-*.ipr
-*.iws
-.idea/
-*.vs/
-*.suo
-*.user
-*.sln.docstates
-*.sln.ide/
-*_i.c
-*_p.c
-*.ilk
-*.meta
-*.obj
-*.pch
-*.pdb
-*.pgc
-*.pgd
-*.rsp
-*.sbr
-*.tlb
-*.tli
-*.tlh
-*.tmp
-*.log
-*.bak
-*.swp
-*.swo
-*.swn
-*.un~
-*.bak
+# ============================================================
+# Machine Setup Specific
+# ============================================================
+# Local backups (centralized backups in ~/.machine-setup are fine)
+.brew-backups/
+machine_setup/.brew-backups/
 
-# Ignore node modules
-node_modules/
+# Old log files in script directory
+machine_setup/brewfile-maintenance.log
+machine_setup/m1_pro_setup_*.log
+machine_setup/day1_startup_setup_*.log
 
-# Ignore bower components
-bower_components/
+# Temporary setup files
+.temporary/
+.elite_setup/
 
-# Ignore other dependency directories
-vendor/
-lib/
-
-# Ignore environment and configuration files
+# ============================================================
+# Environment and Secrets
+# ============================================================
 .env
 .env.*
-//.Dockerignore
-.gitattributes
-.hgignore
-.pytest_cache/
-//*.yml
-//*.json
+!.env.example
+
+# ============================================================
+# Project Specific
+# ============================================================
+# Keep these patterns for project-specific needs
+# Add project-specific ignores below as needed

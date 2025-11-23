@@ -6,99 +6,58 @@
 # Usage: ./brewfile-maintenance.sh [command] [options]
 # Location: Should be in same directory as Brewfile
 
-set -euo pipefail
-
-# ============================================================
-# CONFIGURATION
-# ============================================================
+# Load common library
+CURRENT_SCRIPT_NAME="brewfile-maintenance"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BREWFILE="${SCRIPT_DIR}/Brewfile"
-LOCKFILE="${SCRIPT_DIR}/Brewfile.lock"
-BACKUP_DIR="${SCRIPT_DIR}/.brew-backups"
-LOG_FILE="${SCRIPT_DIR}/brewfile-maintenance.log"
-
-# Colors for output
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-BLUE='\033[0;34m'
-CYAN='\033[0;36m'
-NC='\033[0m' # No Color
+# shellcheck source=lib/common.sh
+source "${SCRIPT_DIR}/lib/common.sh"
 
 # ============================================================
-# UTILITY FUNCTIONS
+# SCRIPT-SPECIFIC CONFIGURATION
+# ============================================================
+readonly BREWFILE="${BREWFILE:-${SCRIPT_DIR}/Brewfile}"
+readonly LOCKFILE="${SCRIPT_DIR}/Brewfile.lock"
+
+# Override backup directory to be local
+readonly BREW_BACKUP_DIR="${SCRIPT_DIR}/.brew-backups"
+ensure_directory "$BREW_BACKUP_DIR"
+
+# ============================================================
+# PREREQUISITE CHECKS
 # ============================================================
 
-log() {
-    local timestamp
-    timestamp=$(date '+%Y-%m-%d %H:%M:%S')
-    echo "[${timestamp}] $*" | tee -a "${LOG_FILE}"
-}
+check_brewfile_prerequisites() {
+    info "Checking Brewfile maintenance prerequisites..."
 
-info() {
-    echo -e "${BLUE}ℹ${NC} $*"
-    log "INFO: $*"
-}
-
-success() {
-    echo -e "${GREEN}✓${NC} $*"
-    log "SUCCESS: $*"
-}
-
-warning() {
-    echo -e "${YELLOW}⚠${NC} $*"
-    log "WARNING: $*"
-}
-
-error() {
-    echo -e "${RED}✗${NC} $*" >&2
-    log "ERROR: $*"
-}
-
-confirm() {
-    local prompt="$1"
-    local default="${2:-n}"
-    local response
-
-    if [[ "${default}" == "y" ]]; then
-        prompt="${prompt} [Y/n] "
-    else
-        prompt="${prompt} [y/N] "
-    fi
-
-    read -r -p "$(echo -e "${CYAN}?${NC} ${prompt}")" response
-    response=${response:-${default}}
-
-    [[ "${response}" =~ ^[Yy]$ ]]
-}
-
-check_prerequisites() {
-    if ! command -v brew &> /dev/null; then
-        error "Homebrew is not installed. Please install it first."
-        echo "  /bin/bash -c \"\$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)\""
-        exit 1
-    fi
+    check_not_root || exit 1
+    check_homebrew || exit 1
 
     if [[ ! -f "${BREWFILE}" ]]; then
         error "Brewfile not found at: ${BREWFILE}"
+        error "Set BREWFILE environment variable or run from correct directory"
         exit 1
     fi
 
-    # Create backup directory if it doesn't exist
-    mkdir -p "${BACKUP_DIR}"
+    success "Prerequisites met"
 }
 
-create_backup() {
+# ============================================================
+# BACKUP FUNCTIONS
+# ============================================================
+
+create_brewfile_backup() {
     local backup_name="Brewfile.backup.$(date '+%Y%m%d_%H%M%S')"
-    local backup_path="${BACKUP_DIR}/${backup_name}"
+    local backup_path="${BREW_BACKUP_DIR}/${backup_name}"
 
     info "Creating backup: ${backup_name}"
     cp "${BREWFILE}" "${backup_path}"
 
     # Keep only last 10 backups
-    ls -t "${BACKUP_DIR}"/Brewfile.backup.* 2>/dev/null | tail -n +11 | xargs rm -f 2>/dev/null || true
+    # shellcheck disable=SC2012
+    ls -t "${BREW_BACKUP_DIR}"/Brewfile.backup.* 2>/dev/null | tail -n +11 | xargs rm -f 2>/dev/null || true
 
     success "Backup created: ${backup_path}"
+    echo "${backup_path}"
 }
 
 # ============================================================
@@ -106,11 +65,16 @@ create_backup() {
 # ============================================================
 
 cmd_check() {
-    info "Checking Brewfile for missing packages..."
-    echo ""
+    print_section "Checking Brewfile Packages"
+
+    if [[ "${DRY_RUN:-false}" == "true" ]]; then
+        info "[DRY RUN] Would check Brewfile packages"
+        return 0
+    fi
 
     if brew bundle check --file="${BREWFILE}"; then
         success "All packages from Brewfile are installed!"
+        return 0
     else
         warning "Some packages are missing. Run 'brew bundle install' to install them."
         return 1
@@ -118,11 +82,18 @@ cmd_check() {
 }
 
 cmd_update() {
-    info "Updating Homebrew and upgrading packages..."
-    echo ""
+    print_section "Updating Homebrew and Packages"
 
+    if [[ "${DRY_RUN:-false}" == "true" ]]; then
+        info "[DRY RUN] Would update Homebrew and upgrade packages"
+        return 0
+    fi
+
+    info "Updating Homebrew..."
     brew update
     echo ""
+
+    info "Upgrading packages..."
     brew upgrade
     echo ""
 
@@ -135,8 +106,12 @@ cmd_update() {
 }
 
 cmd_install() {
-    info "Installing packages from Brewfile..."
-    echo ""
+    print_section "Installing Brewfile Packages"
+
+    if [[ "${DRY_RUN:-false}" == "true" ]]; then
+        info "[DRY RUN] Would install packages from Brewfile"
+        return 0
+    fi
 
     if confirm "This will install all missing packages. Continue?" "y"; then
         brew bundle install --file="${BREWFILE}"
@@ -148,8 +123,15 @@ cmd_install() {
 }
 
 cmd_cleanup() {
+    print_section "Cleaning Up Packages"
+
     warning "This will remove packages NOT in the Brewfile and clean up old versions."
     echo ""
+
+    if [[ "${DRY_RUN:-false}" == "true" ]]; then
+        info "[DRY RUN] Would cleanup packages"
+        return 0
+    fi
 
     if confirm "Show what would be removed?" "y"; then
         echo ""
@@ -159,7 +141,7 @@ cmd_cleanup() {
     fi
 
     if confirm "Proceed with cleanup?" "n"; then
-        create_backup
+        create_brewfile_backup
         brew bundle cleanup --file="${BREWFILE}" --force
         echo ""
         brew cleanup
@@ -171,8 +153,12 @@ cmd_cleanup() {
 }
 
 cmd_snapshot() {
-    info "Creating snapshot of installed packages..."
-    echo ""
+    print_section "Creating Version Snapshot"
+
+    if [[ "${DRY_RUN:-false}" == "true" ]]; then
+        info "[DRY RUN] Would create version snapshot"
+        return 0
+    fi
 
     # Create version snapshot
     brew list --versions > "${LOCKFILE}"
@@ -180,8 +166,8 @@ cmd_snapshot() {
 
     # Show summary
     local formula_count cask_count
-    formula_count=$(brew list --formula | wc -l | tr -d ' ')
-    cask_count=$(brew list --cask | wc -l | tr -d ' ')
+    formula_count=$(brew list --formula 2>/dev/null | wc -l | tr -d ' ')
+    cask_count=$(brew list --cask 2>/dev/null | wc -l | tr -d ' ')
 
     echo ""
     info "Summary:"
@@ -191,13 +177,20 @@ cmd_snapshot() {
 }
 
 cmd_regenerate() {
+    print_section "Regenerating Brewfile"
+
     warning "This will regenerate the Brewfile from currently installed packages."
     echo ""
     info "Your current Brewfile will be backed up first."
     echo ""
 
+    if [[ "${DRY_RUN:-false}" == "true" ]]; then
+        info "[DRY RUN] Would regenerate Brewfile"
+        return 0
+    fi
+
     if confirm "Continue?" "n"; then
-        create_backup
+        create_brewfile_backup
 
         local temp_brewfile="${BREWFILE}.new"
         brew bundle dump --file="${temp_brewfile}" --force --describe
@@ -219,8 +212,7 @@ cmd_regenerate() {
 }
 
 cmd_audit() {
-    info "Running Homebrew security and quality audit..."
-    echo ""
+    print_section "Running Security & Quality Audit"
 
     # Check for vulnerabilities
     info "Checking for known vulnerabilities..."
@@ -230,7 +222,7 @@ cmd_audit() {
 
     # Check for outdated packages
     info "Checking for outdated packages..."
-    if outdated=$(brew outdated); then
+    if outdated=$(brew outdated 2>/dev/null); then
         if [[ -n "${outdated}" ]]; then
             echo "${outdated}"
             echo ""
@@ -246,19 +238,22 @@ cmd_audit() {
 
     # Check for deprecated packages
     info "Checking for deprecated/disabled formulae..."
-    if deprecated=$(brew info --json=v2 --installed | jq -r '.formulae[] | select(.deprecated == true or .disabled == true) | .name' 2>/dev/null); then
-        if [[ -n "${deprecated}" ]]; then
-            echo "${deprecated}"
-            warning "Consider finding alternatives for deprecated packages."
-        else
-            success "No deprecated packages found!"
+    if command -v jq &>/dev/null; then
+        if deprecated=$(brew info --json=v2 --installed 2>/dev/null | jq -r '.formulae[] | select(.deprecated == true or .disabled == true) | .name'); then
+            if [[ -n "${deprecated}" ]]; then
+                echo "${deprecated}"
+                warning "Consider finding alternatives for deprecated packages."
+            else
+                success "No deprecated packages found!"
+            fi
         fi
+    else
+        warning "jq not installed, skipping deprecated package check"
     fi
 }
 
 cmd_validate() {
-    info "Validating Brewfile syntax and availability..."
-    echo ""
+    print_section "Validating Brewfile"
 
     # Check if file is valid
     if brew bundle list --file="${BREWFILE}" &>/dev/null; then
@@ -293,6 +288,7 @@ cmd_validate() {
     echo ""
     if [[ ${has_errors} -eq 0 ]]; then
         success "All packages are available!"
+        return 0
     else
         warning "Some packages are not available. Update your Brewfile."
         return 1
@@ -300,8 +296,7 @@ cmd_validate() {
 }
 
 cmd_doctor() {
-    info "Running Homebrew diagnostics..."
-    echo ""
+    print_section "Running Homebrew Diagnostics"
 
     brew doctor
 
@@ -310,10 +305,9 @@ cmd_doctor() {
 }
 
 cmd_monthly() {
-    info "Running monthly maintenance routine..."
-    echo ""
+    print_section "Monthly Maintenance Routine"
 
-    create_backup
+    create_brewfile_backup
     cmd_update
     echo ""
     cmd_check
@@ -327,8 +321,7 @@ cmd_monthly() {
 }
 
 cmd_quarterly() {
-    info "Running quarterly maintenance routine..."
-    echo ""
+    print_section "Quarterly Maintenance Routine"
 
     cmd_monthly
     echo ""
@@ -343,8 +336,7 @@ cmd_quarterly() {
 }
 
 cmd_status() {
-    info "Brewfile Status Report"
-    echo ""
+    print_section "Brewfile Status Report"
 
     # File info
     echo -e "${CYAN}Brewfile Location:${NC}"
@@ -354,7 +346,11 @@ cmd_status() {
     # Last modified
     if [[ -f "${BREWFILE}" ]]; then
         local last_modified
-        last_modified=$(stat -f "%Sm" -t "%Y-%m-%d %H:%M:%S" "${BREWFILE}" 2>/dev/null || stat -c "%y" "${BREWFILE}" 2>/dev/null | cut -d'.' -f1)
+        if [[ "$(uname)" == "Darwin" ]]; then
+            last_modified=$(stat -f "%Sm" -t "%Y-%m-%d %H:%M:%S" "${BREWFILE}" 2>/dev/null)
+        else
+            last_modified=$(stat -c "%y" "${BREWFILE}" 2>/dev/null | cut -d'.' -f1)
+        fi
         echo -e "${CYAN}Last Modified:${NC}"
         echo "  ${last_modified}"
         echo ""
@@ -362,10 +358,10 @@ cmd_status() {
 
     # Package counts in Brewfile
     local brew_count cask_count tap_count vscode_count
-    brew_count=$(grep -c '^brew ' "${BREWFILE}" || echo "0")
-    cask_count=$(grep -c '^cask ' "${BREWFILE}" || echo "0")
-    tap_count=$(grep -c '^tap ' "${BREWFILE}" || echo "0")
-    vscode_count=$(grep -c '^vscode ' "${BREWFILE}" || echo "0")
+    brew_count=$(grep -c '^brew ' "${BREWFILE}" 2>/dev/null || echo "0")
+    cask_count=$(grep -c '^cask ' "${BREWFILE}" 2>/dev/null || echo "0")
+    tap_count=$(grep -c '^tap ' "${BREWFILE}" 2>/dev/null || echo "0")
+    vscode_count=$(grep -c '^vscode ' "${BREWFILE}" 2>/dev/null || echo "0")
 
     echo -e "${CYAN}Brewfile Contents:${NC}"
     echo "  Taps: ${tap_count}"
@@ -376,8 +372,8 @@ cmd_status() {
 
     # Installed packages
     local installed_formula installed_cask
-    installed_formula=$(brew list --formula | wc -l | tr -d ' ')
-    installed_cask=$(brew list --cask | wc -l | tr -d ' ')
+    installed_formula=$(brew list --formula 2>/dev/null | wc -l | tr -d ' ')
+    installed_cask=$(brew list --cask 2>/dev/null | wc -l | tr -d ' ')
 
     echo -e "${CYAN}Currently Installed:${NC}"
     echo "  Formulae: ${installed_formula}"
@@ -392,10 +388,11 @@ cmd_status() {
     fi
 
     # Recent backups
-    if [[ -d "${BACKUP_DIR}" ]] && [[ -n "$(ls -A "${BACKUP_DIR}" 2>/dev/null)" ]]; then
+    if [[ -d "${BREW_BACKUP_DIR}" ]] && [[ -n "$(ls -A "${BREW_BACKUP_DIR}" 2>/dev/null)" ]]; then
         echo ""
         echo -e "${CYAN}Recent Backups:${NC}"
-        ls -t "${BACKUP_DIR}"/Brewfile.backup.* 2>/dev/null | head -n 3 | while read -r backup; do
+        # shellcheck disable=SC2012
+        ls -t "${BREW_BACKUP_DIR}"/Brewfile.backup.* 2>/dev/null | head -n 3 | while read -r backup; do
             echo "  $(basename "${backup}")"
         done
     fi
@@ -410,7 +407,7 @@ show_help() {
 ${CYAN}Brewfile Maintenance Script${NC}
 
 ${BLUE}Usage:${NC}
-  $(basename "$0") [command]
+  $(basename "$0") [command] [options]
 
 ${BLUE}Commands:${NC}
   ${GREEN}check${NC}         Check if all Brewfile packages are installed
@@ -429,22 +426,32 @@ ${BLUE}Commands:${NC}
 
   ${GREEN}help${NC}          Show this help message
 
+${BLUE}Options:${NC}
+  --dry-run        Show what would be done without making changes
+  --debug          Enable debug output
+
+${BLUE}Environment Variables:${NC}
+  BREWFILE         Path to Brewfile (default: ./Brewfile)
+  DRY_RUN          Set to 'true' for dry-run mode
+  DEBUG            Set to 'true' for debug output
+
 ${BLUE}Examples:${NC}
   $(basename "$0") check          # Check for missing packages
   $(basename "$0") monthly        # Run monthly maintenance
-  $(basename "$0") update         # Update and upgrade everything
+  $(basename "$0") --dry-run update  # Preview update actions
 
 ${BLUE}Files:${NC}
   Brewfile               Main configuration file
   Brewfile.lock          Version snapshot (generated by 'snapshot')
   .brew-backups/         Backup directory (auto-created)
-  brewfile-maintenance.log   Operation log
+  ~/.machine-setup/logs/ Operation logs
 
 ${BLUE}Safety Features:${NC}
   • Automatic backups before destructive operations
   • Confirmation prompts for critical actions
   • Keeps last 10 backups automatically
   • Comprehensive logging of all operations
+  • Idempotent operations (safe to re-run)
 
 ${BLUE}Recommended Schedule:${NC}
   Monthly:    ./$(basename "$0") monthly
@@ -460,14 +467,39 @@ EOF
 main() {
     local command="${1:-help}"
 
+    # Parse options
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            --dry-run)
+                export DRY_RUN=true
+                warning "DRY RUN MODE - No changes will be made"
+                shift
+                ;;
+            --debug)
+                export DEBUG=true
+                shift
+                ;;
+            --help|-h)
+                show_help
+                exit 0
+                ;;
+            *)
+                command="$1"
+                shift
+                ;;
+        esac
+    done
+
     # Help doesn't need prerequisites
-    if [[ "${command}" == "help" ]] || [[ "${command}" == "--help" ]] || [[ "${command}" == "-h" ]]; then
+    if [[ "${command}" == "help" ]]; then
         show_help
         exit 0
     fi
 
-    check_prerequisites
+    # Check prerequisites for all other commands
+    check_brewfile_prerequisites
 
+    # Execute command
     case "${command}" in
         check)
             cmd_check
@@ -514,4 +546,5 @@ main() {
     esac
 }
 
+# Run main function
 main "$@"
