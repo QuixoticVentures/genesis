@@ -125,7 +125,7 @@ brew "rust"
 brew "sccache"               # Shared compilation cache for Rust/C++; speeds up rebuilds
 brew "ruby"                  # System Ruby (consider rbenv for multiple versions if needed)
 brew "tcl-tk"                # Required for Python tkinter GUI support
-brew "protobuf@27"           # Protocol Buffers v27 (pinned for stability with gRPC)
+brew "protobuf"              # Protocol Buffers (required by grpc, apache-arrow, opencv, etc.)
 brew "platformio"            # IoT/embedded development platform (Arduino, ESP32, etc.)
 brew "tree-sitter"           # Parser generator for syntax highlighting in editors
 brew "ktlint"                # (restored)
