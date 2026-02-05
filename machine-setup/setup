@@ -1,0 +1,452 @@
+#!/usr/bin/env bash
+# ============================================================
+# Machine Setup - One-Command Bootstrap Wrapper
+# ============================================================
+# Purpose: Provide true one-command setup from root directory
+# Usage: ./setup [profile] [options]
+#
+# Examples:
+#   ./setup                           # Default profile
+#   ./setup genesis-startup           # Genesis startup environment
+#   ./setup m1-analytics              # M1 Analytics environment
+#   ./setup --help                    # Show help
+# ============================================================
+
+set -e  # Exit on error
+
+# Colors for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+CYAN='\033[0;36m'
+NC='\033[0m' # No Color
+
+# Script directory
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# ============================================================
+# HELPER FUNCTIONS
+# ============================================================
+
+print_header() {
+    echo -e "${BLUE}╔════════════════════════════════════════════════════════════╗${NC}"
+    echo -e "${BLUE}║${NC}  ${CYAN}Machine Setup - One-Command Installation${NC}              ${BLUE}║${NC}"
+    echo -e "${BLUE}╚════════════════════════════════════════════════════════════╝${NC}"
+    echo ""
+}
+
+print_section() {
+    echo -e "${CYAN}▶ $1${NC}"
+}
+
+success() {
+    echo -e "${GREEN}✅ $1${NC}"
+}
+
+error() {
+    echo -e "${RED}❌ $1${NC}"
+}
+
+warning() {
+    echo -e "${YELLOW}⚠️  $1${NC}"
+}
+
+info() {
+    echo -e "${BLUE}ℹ️  $1${NC}"
+}
+
+# ============================================================
+# VALIDATION FUNCTIONS
+# ============================================================
+
+check_python() {
+    if ! command -v python3 &> /dev/null; then
+        error "Python 3 is required but not found"
+        echo ""
+        info "Please install Python 3.9 or later:"
+        echo "  macOS:   brew install python@3.13"
+        echo "  Linux:   sudo apt install python3 python3-pip"
+        echo "  Windows: Download from https://python.org"
+        return 1
+    fi
+
+    # Check Python version
+    local python_version=$(python3 -c 'import sys; print(".".join(map(str, sys.version_info[:2])))')
+    local required_version="3.9"
+
+    if [ "$(printf '%s\n' "$required_version" "$python_version" | sort -V | head -n1)" != "$required_version" ]; then
+        error "Python 3.9+ required, found Python $python_version"
+        return 1
+    fi
+
+    success "Python $python_version found"
+    return 0
+}
+
+check_pip() {
+    if ! command -v pip3 &> /dev/null && ! python3 -m pip --version &> /dev/null; then
+        error "pip is required but not found"
+        echo ""
+        info "Please install pip:"
+        echo "  python3 -m ensurepip --upgrade"
+        return 1
+    fi
+
+    success "pip found"
+    return 0
+}
+
+get_pip_command() {
+    # Return the appropriate pip command
+    if command -v pip3 &> /dev/null; then
+        echo "pip3"
+    elif command -v pip &> /dev/null; then
+        echo "pip"
+    else
+        echo "python3 -m pip"
+    fi
+}
+
+check_permissions() {
+    if [ ! -w "$SCRIPT_DIR" ]; then
+        warning "No write permission to $SCRIPT_DIR"
+        info "You may need to run: sudo chown -R $(whoami) $SCRIPT_DIR"
+    fi
+}
+
+# ============================================================
+# INSTALLATION FUNCTIONS
+# ============================================================
+
+install_package() {
+    print_section "Installing machine-setup package"
+
+    # Check if already installed
+    if command -v machine-setup &> /dev/null; then
+        local installed_version=$(machine-setup --version 2>&1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)
+        info "machine-setup v$installed_version already installed"
+
+        # Skip reinstall prompt if running non-interactively or if SKIP_REINSTALL is set
+        if [[ ! -t 0 ]] || [[ "${SKIP_REINSTALL:-false}" == "true" ]]; then
+            success "Using existing installation"
+            return 0
+        fi
+
+        # Ask if user wants to reinstall (interactive mode only)
+        read -p "Reinstall? [y/N] " -n 1 -r
+        echo
+        if [[ ! $REPLY =~ ^[Yy]$ ]]; then
+            success "Using existing installation"
+            return 0
+        fi
+
+        print_section "Reinstalling package"
+    fi
+
+    # Get the appropriate pip command
+    local pip_cmd=$(get_pip_command)
+
+    # Install in development mode
+    echo "Installing from: $SCRIPT_DIR"
+    echo "Using: $pip_cmd"
+
+    # Install in editable mode
+    # For Python 3.11+ with PEP 668, use --break-system-packages for development installs
+    # This is safe for -e (editable) installs which are for development only
+    set -o pipefail
+    if $pip_cmd install --break-system-packages -e "$SCRIPT_DIR" 2>&1 | tee /tmp/machine-setup-install.log; then
+        set +o pipefail
+        success "Package installed successfully"
+
+        # Verify installation
+        if command -v machine-setup &> /dev/null; then
+            local version=$(machine-setup --version 2>&1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)
+            success "machine-setup v$version is ready"
+        else
+            error "Installation succeeded but command not found in PATH"
+            warning "You may need to restart your shell or add ~/.local/bin to PATH"
+            return 1
+        fi
+    else
+        set +o pipefail
+        error "Package installation failed"
+        info "Check /tmp/machine-setup-install.log for details"
+        echo ""
+        warning "Python 3.11+ requires --user flag or virtual environment"
+        info "The error message above may suggest using pipx or virtual environment"
+        return 1
+    fi
+}
+
+# ============================================================
+# PROFILE FUNCTIONS
+# ============================================================
+
+list_profiles() {
+    print_section "Available Profiles"
+    echo ""
+
+    if command -v machine-setup &> /dev/null; then
+        machine-setup list-profiles
+    else
+        echo "Available profiles:"
+        echo "  • genesis-startup  - Complete Day 1 startup environment (99.999%ile)"
+        echo "  • m1-analytics     - M1 Pro optimized analytics environment (99%ile)"
+        echo "  • default          - Essential development tools (90%ile)"
+    fi
+
+    echo ""
+    info "Usage: ./setup [profile-name]"
+}
+
+show_profile_info() {
+    local profile="$1"
+
+    if command -v machine-setup &> /dev/null; then
+        machine-setup info "$profile"
+    else
+        error "Package not installed. Run ./setup first to install."
+    fi
+}
+
+# ============================================================
+# SETUP EXECUTION
+# ============================================================
+
+run_setup() {
+    local profile="$1"
+    shift  # Remove profile from arguments
+    local extra_args=("$@")
+
+    print_section "Running setup with profile: $profile"
+    echo ""
+
+    # Check if command exists
+    if ! command -v machine-setup &> /dev/null; then
+        error "machine-setup command not found"
+        info "Please ensure installation completed successfully"
+        return 1
+    fi
+
+    # Build command
+    local cmd="machine-setup setup --profile $profile"
+
+    # Add extra arguments
+    if [ ${#extra_args[@]} -gt 0 ]; then
+        cmd="$cmd ${extra_args[*]}"
+    fi
+
+    info "Executing: $cmd"
+    echo ""
+
+    # Run setup
+    if eval "$cmd"; then
+        echo ""
+        success "Setup completed successfully!"
+        echo ""
+        print_section "Next Steps"
+        echo "  • Run 'machine-setup doctor' to verify installation"
+        echo "  • Check 'machine-setup --help' for more commands"
+        echo "  • Restart your shell to activate new environment"
+    else
+        echo ""
+        error "Setup failed"
+        info "Check logs for details or run with --verbose flag"
+        return 1
+    fi
+}
+
+# ============================================================
+# HELP AND USAGE
+# ============================================================
+
+show_help() {
+    cat << EOF
+${CYAN}Machine Setup - One-Command Bootstrap${NC}
+
+${BLUE}Usage:${NC}
+  ./setup [profile] [options]
+
+${BLUE}Profiles:${NC}
+  ${GREEN}genesis-startup${NC}  Complete Day 1 startup environment (Default)
+                      • All programming languages (Python, Node, Go, Rust, Java, PHP)
+                      • All databases (PostgreSQL, MySQL, MongoDB, Redis, etc.)
+                      • Docker, Kubernetes, cloud tools (AWS, GCP, Azure)
+                      • Security tools, DevOps tools, monitoring
+                      • Mobile development (React Native, Flutter)
+                      • ~200+ tools for 8 engineering disciplines
+
+  ${GREEN}m1-analytics${NC}     M1 Pro optimized analytics environment
+                      • Python 3.13 with analytics packages
+                      • PostgreSQL, Redis, DuckDB databases
+                      • Jupyter Lab environment
+                      • ML tools (pandas, numpy, scikit-learn, TensorFlow, PyTorch)
+                      • Optimized for M1 Pro with 16GB RAM
+
+  ${GREEN}minimal${NC}          Verify Brewfile packages only (fastest)
+                      • Quick health check of installed packages
+                      • Good for verification without installation
+
+${BLUE}Options:${NC}
+  --list               List all available profiles
+  --info PROFILE       Show detailed profile information
+  --dry-run           Show what would be installed without executing
+  --skip-validation   Skip pre-installation validation checks
+  --continue-on-error Continue if non-critical modules fail
+  --verbose, -v       Enable verbose output
+  --help, -h          Show this help message
+
+${BLUE}Examples:${NC}
+  # Quick start with default profile
+  ./setup
+
+  # Genesis startup environment
+  ./setup genesis-startup
+
+  # M1 Analytics with dry-run
+  ./setup m1-analytics --dry-run
+
+  # List available profiles
+  ./setup --list
+
+  # Show profile details
+  ./setup --info genesis-startup
+
+  # Setup with verbose output
+  ./setup genesis-startup --verbose
+
+${BLUE}Advanced Usage:${NC}
+  # Custom configuration overrides
+  ./setup genesis-startup --override "optimizations.threads.numpy_threads=8"
+
+  # Skip validation for faster setup
+  ./setup genesis-startup --skip-validation
+
+  # Continue on non-critical failures
+  ./setup genesis-startup --continue-on-error
+
+${BLUE}What This Script Does:${NC}
+  1. ✅ Validates Python 3.9+ installation
+  2. ✅ Installs machine-setup package (if needed)
+  3. ✅ Executes setup with your chosen profile
+  4. ✅ Provides helpful next-steps guidance
+
+${BLUE}Profile Comparison:${NC}
+  ┌─────────────────┬──────────────┬────────────┬──────────────┐
+  │ Profile         │ Setup Time   │ Tools      │ Target       │
+  ├─────────────────┼──────────────┼────────────┼──────────────┤
+  │ genesis-startup │ 18-25 min    │ 200+ tools │ 99.999%ile   │
+  │ m1-analytics    │ 22-30 min    │ 50+ tools  │ 99%ile       │
+  │ minimal         │ < 1 min      │ Verify     │ Health check │
+  └─────────────────┴──────────────┴────────────┴──────────────┘
+
+${BLUE}Getting Help:${NC}
+  • Documentation: ./README.md
+  • System health: make doctor (after setup)
+  • Verbose mode: ./setup [profile] --verbose
+
+EOF
+}
+
+# ============================================================
+# MAIN EXECUTION
+# ============================================================
+
+main() {
+    # Parse arguments
+    local profile=""
+    local show_list=false
+    local show_info=""
+    local extra_args=()
+
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            --help|-h)
+                show_help
+                exit 0
+                ;;
+            --list)
+                show_list=true
+                shift
+                ;;
+            --info)
+                show_info="$2"
+                shift 2
+                ;;
+            --dry-run|--skip-validation|--continue-on-error|--verbose|-v)
+                extra_args+=("$1")
+                shift
+                ;;
+            --override)
+                extra_args+=("$1" "$2")
+                shift 2
+                ;;
+            -*)
+                error "Unknown option: $1"
+                echo "Run './setup --help' for usage information"
+                exit 1
+                ;;
+            *)
+                if [ -z "$profile" ]; then
+                    profile="$1"
+                else
+                    extra_args+=("$1")
+                fi
+                shift
+                ;;
+        esac
+    done
+
+    # Handle special cases
+    if [ "$show_list" = true ]; then
+        # Try to install first if not installed, then list
+        if ! command -v machine-setup &> /dev/null; then
+            print_header
+            check_python || exit 1
+            check_pip || exit 1
+            install_package || exit 1
+            echo ""
+        fi
+        list_profiles
+        exit 0
+    fi
+
+    if [ -n "$show_info" ]; then
+        # Try to install first if not installed, then show info
+        if ! command -v machine-setup &> /dev/null; then
+            print_header
+            check_python || exit 1
+            check_pip || exit 1
+            install_package || exit 1
+            echo ""
+        fi
+        show_profile_info "$show_info"
+        exit 0
+    fi
+
+    # Default to genesis-startup if no profile specified
+    profile="${profile:-genesis-startup}"
+
+    # Main execution flow
+    print_header
+
+    # Step 1: Validate environment
+    print_section "Step 1/3: Validating Environment"
+    check_python || exit 1
+    check_pip || exit 1
+    check_permissions
+    echo ""
+
+    # Step 2: Install package
+    print_section "Step 2/3: Installing Package"
+    install_package || exit 1
+    echo ""
+
+    # Step 3: Run setup
+    print_section "Step 3/3: Running Setup"
+    run_setup "$profile" "${extra_args[@]}" || exit 1
+}
+
+# Run main function
+main "$@"

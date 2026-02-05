@@ -9,7 +9,31 @@ Transform any machine into a **99.999th percentile development environment** in 
 
 ## 🚀 Quick Start
 
-### Genesis Repository Users
+### ⚡ One-Command Setup (NEW!)
+
+**True one-command setup from root directory:**
+
+```bash
+# From genesis/machine-setup directory
+./setup genesis-startup    # Complete Day 1 startup (200+ tools)
+./setup m1-analytics       # M1 Pro analytics environment
+
+# OR using Make
+make setup-genesis         # Genesis startup
+make setup-analytics       # M1 Analytics
+```
+
+**That's it!** The script automatically:
+- ✅ Validates Python environment
+- ✅ Installs the package
+- ✅ Runs complete setup
+- ✅ Configures your system
+
+📖 **See [ONE_COMMAND_SETUP.md](./ONE_COMMAND_SETUP.md) for complete guide**
+
+---
+
+### Traditional Installation (Alternative)
 
 ```bash
 # Install from Genesis repository
@@ -19,7 +43,7 @@ pip install -e .
 # Run Genesis startup equivalent
 machine-setup setup --profile genesis-startup
 
-# Run M1 Pro analytics equivalent  
+# Run M1 Pro analytics equivalent
 machine-setup setup --profile m1-analytics
 ```
 

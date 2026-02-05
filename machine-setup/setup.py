@@ -14,8 +14,23 @@ def read_file(filename):
 
 # Read requirements
 def read_requirements(filename):
-    with open(os.path.join(os.path.dirname(__file__), 'requirements', filename), encoding='utf-8') as f:
-        return [line.strip() for line in f if line.strip() and not line.startswith('#')]
+    requirements = []
+    filepath = os.path.join(os.path.dirname(__file__), 'requirements', filename)
+
+    with open(filepath, encoding='utf-8') as f:
+        for line in f:
+            line = line.strip()
+            # Skip empty lines and comments
+            if not line or line.startswith('#'):
+                continue
+            # Handle -r includes (recursively read referenced files)
+            if line.startswith('-r '):
+                included_file = line[3:].strip()
+                requirements.extend(read_requirements(included_file))
+            else:
+                requirements.append(line)
+
+    return requirements
 
 setup(
     name="machine-setup",
