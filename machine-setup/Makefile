@@ -253,6 +253,42 @@ update: ## Update package and dependencies
 	@pip3 install --break-system-packages -e . --upgrade
 	@echo "$(GREEN)✅ Update complete$(NC)"
 
+update-all: ## Update all installed modules (Homebrew, Python, Node.js, Rust, Go)
+	@echo "$(CYAN)▶ Updating all modules...$(NC)"
+	@./scripts/update-all-modules.sh
+
+update-all-dry-run: ## Preview updates without making changes
+	@echo "$(CYAN)▶ Dry-run: Update all modules$(NC)"
+	@./scripts/update-all-modules.sh --dry-run
+
+update-homebrew: ## Update only Homebrew packages (base, infrastructure, security, productivity)
+	@echo "$(CYAN)▶ Updating Homebrew packages...$(NC)"
+	@./scripts/update-all-modules.sh --skip-python --skip-nodejs --skip-rust --skip-go
+
+update-languages: ## Update only development language packages (Python, Node.js, Rust, Go)
+	@echo "$(CYAN)▶ Updating language packages...$(NC)"
+	@./scripts/update-all-modules.sh --skip-homebrew
+
+update-nodejs: ## Update Node.js to latest LTS (idempotent, safe to re-run)
+	@echo "$(CYAN)▶ Updating Node.js...$(NC)"
+	@./scripts/update-nodejs.sh
+
+update-nodejs-dry-run: ## Preview Node.js update without making changes
+	@echo "$(CYAN)▶ Dry-run: Node.js update$(NC)"
+	@./scripts/update-nodejs.sh --dry-run
+
+update-nodejs-22: ## Update Node.js to version 22 (latest)
+	@echo "$(CYAN)▶ Updating Node.js to v22...$(NC)"
+	@./scripts/update-nodejs.sh --target 22
+
+brewfile-maintenance: ## Run Brewfile maintenance (update, check, cleanup)
+	@echo "$(CYAN)▶ Running Brewfile maintenance...$(NC)"
+	@./machine_setup/brewfile-maintenance.sh monthly
+
+brewfile-status: ## Show Brewfile status
+	@echo "$(CYAN)▶ Brewfile Status:$(NC)"
+	@./machine_setup/brewfile-maintenance.sh status
+
 requirements-update: ## Update requirements files
 	@echo "$(CYAN)▶ Updating requirements...$(NC)"
 	@pip-compile requirements/base.in -o requirements/base.txt
